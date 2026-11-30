@@ -474,7 +474,8 @@ private suspend fun resolveCameraPreviewUrl(cameraUrl: String): String? = withCo
     val source = runCatching { URI(cameraUrl) }.getOrNull() ?: return@withContext null
     if (source.scheme != "https" || source.host.isNullOrBlank()) return@withContext null
     val lowerPath = source.path.orEmpty().lowercase()
-    if (lowerPath.endsWith(".jpg") || lowerPath.endsWith(".jpeg") || lowerPath.endsWith(".png") || lowerPath.endsWith(".webp")) {
+    if (lowerPath.endsWith(".jpg") || lowerPath.endsWith(".jpeg") || lowerPath.endsWith(".png") || lowerPath.endsWith(".webp") ||
+        (source.host == "live.neos360.com" && lowerPath.startsWith("/villard_de_lans/webcam/"))) {
         return@withContext cameraUrl
     }
 
@@ -695,6 +696,7 @@ internal fun CameraFrame(
     var loading by remember(camera.cameraUrl) { mutableStateOf(true) }
     var attempt by remember(camera.cameraUrl) { mutableIntStateOf(0) }
     val uri = Uri.parse(camera.cameraUrl)
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     if (uri.scheme != "https" || uri.host.isNullOrBlank()) {
         Text(stringResource(R.string.camera_unavailable)); return
     }
@@ -707,6 +709,9 @@ internal fun CameraFrame(
     }
     if (failed) {
         Text(stringResource(R.string.camera_unavailable))
+        TextButton(onClick = { runCatching { uriHandler.openUri(camera.cameraUrl) } }) {
+            Text(stringResource(R.string.open_camera))
+        }
         OutlinedButton(onClick = { failed = false; loading = true; attempt++ }) { Text(stringResource(R.string.refresh)) }
     } else key(camera.cameraUrl, attempt) {
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -747,7 +752,9 @@ internal fun CameraFrame(
                             }
                         }
                         val path = uri.path.orEmpty().lowercase()
-                        if (path.endsWith(".jpg") || path.endsWith(".jpeg") || path.endsWith(".png")) {
+                        if (camera.cameraType == "snapshot" || path.endsWith(".jpg") || path.endsWith(".jpeg") ||
+                            path.endsWith(".png") || path.endsWith(".webp") ||
+                            (uri.host == "live.neos360.com" && path.startsWith("/villard_de_lans/webcam/"))) {
                             // Snapshot timestamp belongs to the provider image, not to our refresh time.
                             val escaped = org.json.JSONObject.quote(camera.cameraUrl)
                             loadDataWithBaseURL(camera.cameraUrl, """
@@ -755,7 +762,7 @@ internal fun CameraFrame(
                                 <body style="margin:0;background:#112735"><img id="cam" alt="Webcam" style="width:100%;height:100vh;object-fit:contain">
                                 <div id="status" hidden style="position:absolute;top:8px;color:white">Webcam unavailable / indisponible</div>
                                 <script>const u=$escaped;const i=document.getElementById('cam');
-                                function refresh(){i.src=u+(u.includes('?')?'&':'?')+'refresh='+Date.now();}
+                                function refresh(){i.src=u;}
                                 i.onerror=()=>{document.getElementById('status').hidden=false;};
                                 i.onload=()=>{document.getElementById('status').hidden=true;};
                                 refresh();setInterval(refresh,60000);</script>

@@ -251,7 +251,6 @@
                 {% if selected_webcam.preview and not selected_webcam.embed %}<small>{% trans "Aperçu de la webcam" %}</small>{% endif %}
               </div>
               <div class="live-camera-links">
-                <a href="{{ selected_webcam.camera.camera_url }}" target="_blank" rel="noopener">{% trans "Ouvrir webcam" %}</a>
                 <a href="{% url 'ski_station_detail' selected_webcam.camera.ski_station_id %}#cameras">{% trans "Voir la station" %}</a>
                 <a href="{% url 'ski_station_detail' selected_webcam.camera.ski_station_id %}#affluence">{% trans "Affluence" %}</a>
               </div>

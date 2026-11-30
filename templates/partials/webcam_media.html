@@ -1,14 +1,31 @@
 {% load i18n %}
-{% if webcam.embed %}
-    <div class="webcam-screen">
-        <iframe src="{{ webcam.embed }}" title="{{ webcam.camera.ski_station.name }} · {{ webcam.camera.name }}"
-                {% if eager %}loading="eager"{% else %}loading="lazy"{% endif %}
-                sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" allowfullscreen></iframe>
+<div class="webcam-player" data-webcam-player>
+    {% if webcam.embed %}
+        <div class="webcam-screen">
+            <iframe src="{{ webcam.embed }}" title="{{ webcam.camera.ski_station.name }} · {{ webcam.camera.name }}"
+                    {% if eager %}loading="eager"{% else %}loading="lazy"{% endif %}
+                    sandbox="allow-scripts allow-same-origin" referrerpolicy="strict-origin-when-cross-origin"
+                    allow="fullscreen; autoplay" allowfullscreen></iframe>
+        </div>
+    {% elif webcam.preview %}
+        <a href="{{ webcam.camera.camera_url }}" target="_blank" rel="noopener" class="webcam-screen camera-preview"
+           aria-label="{% trans 'Ouvrir webcam' %} · {{ webcam.camera.name }}">
+            <img src="{{ webcam.preview }}" alt="{{ webcam.camera.name }}" {% if eager %}loading="eager"{% else %}loading="lazy"{% endif %}
+                 decoding="async" width="640" height="360" data-camera-preview>
+        </a>
+        <div class="camera-image-error" data-camera-error hidden role="status">
+            <i class="fas fa-video" aria-hidden="true"></i>
+            <p>{% trans "L’image de cette webcam est momentanément indisponible." %}</p>
+        </div>
+    {% else %}
+        <div class="camera-image-error">
+            <i class="fas fa-video" aria-hidden="true"></i>
+            <p>{% trans "Consultez cette caméra sur le site du fournisseur." %}</p>
+        </div>
+    {% endif %}
+    <div class="webcam-controls">
+        {% if webcam.embed or webcam.preview %}<button type="button" class="btn btn-sm btn-outline-primary" data-camera-retry>{% trans "Recharger la caméra" %}</button>{% endif %}
+        {% if webcam.embed or webcam.preview %}<button type="button" class="btn btn-sm btn-outline-primary" data-camera-fullscreen>{% trans "Plein écran" %}</button>{% endif %}
+        <a href="{{ webcam.camera.camera_url }}" target="_blank" rel="noopener">{% trans "Ouvrir webcam" %} ↗</a>
     </div>
-{% elif webcam.preview %}
-    <a href="{{ webcam.camera.camera_url }}" target="_blank" rel="noopener" class="webcam-screen camera-preview"
-       aria-label="{% trans 'Ouvrir webcam' %} · {{ webcam.camera.name }}">
-        <img src="{{ webcam.preview }}" alt="{{ webcam.camera.name }}" {% if eager %}loading="eager"{% else %}loading="lazy"{% endif %}
-             decoding="async" width="640" height="360" data-camera-preview>
-    </a>
-{% endif %}
+</div>

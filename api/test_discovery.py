@@ -151,6 +151,25 @@ class DiscoveryTests(TestCase):
         self.assertEqual(selected.context['selected_webcam']['camera'], other)
         self.assertNotContains(selected, f'<iframe src="{other.camera_url}"')
 
+    def test_extensionless_neos_camera_is_rendered_as_an_image(self):
+        camera = SkiStationCamera.objects.create(
+            ski_station=self.station, name='Altitude 2000', camera_type='live_stream',
+            camera_url='https://live.neos360.com/villard_de_lans/webcam/Altitude-2000',
+        )
+        response = self.client.get('/', {'webcam': camera.pk})
+        self.assertContains(response, f'<img src="{camera.camera_url}"', html=False)
+        self.assertContains(response, 'data-camera-retry')
+        self.assertContains(response, 'data-camera-error')
+
+    def test_camera_without_supported_media_keeps_the_provider_link(self):
+        camera = SkiStationCamera.objects.create(
+            ski_station=self.station, name='Provider only', camera_type='live_stream',
+            camera_url='https://example.com/live',
+        )
+        response = self.client.get('/', {'webcam': camera.pk})
+        self.assertContains(response, 'site du fournisseur')
+        self.assertContains(response, f'href="{camera.camera_url}"', html=False)
+
     def test_crowd_estimate_uses_local_hours_and_weekends_without_reports(self):
         saturday = datetime(2026, 12, 12, 9, tzinfo=utc_timezone.utc)
         friday = saturday - timedelta(days=1)

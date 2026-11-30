@@ -356,7 +356,14 @@ def _webcam_media(camera):
         and re.fullmatch(r'https://www\.skaping\.com(?:/[a-zA-Z0-9_-]+){2,}/?', camera.camera_url)
         else ''
     )
-    preview = camera.thumbnail_url or (camera.camera_url if camera.camera_type == 'snapshot' else '')
+    from urllib.parse import urlsplit
+    camera_uri = urlsplit(camera.camera_url)
+    image_source = (
+        camera.camera_type == 'snapshot'
+        or camera_uri.path.lower().endswith(('.jpg', '.jpeg', '.png', '.webp'))
+        or (camera_uri.hostname == 'live.neos360.com' and camera_uri.path.startswith('/villard_de_lans/webcam/'))
+    )
+    preview = camera.thumbnail_url or (camera.camera_url if image_source else '')
     return {'camera': camera, 'embed': embed_url, 'preview': preview if preview.startswith('https://') else ''}
 
 
