@@ -21,6 +21,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
+from .assistant_help import application_help
 from .discovery import estimate_ski_crowd, ski_assessment, station_weather_reading
 from .models import SkiNewsItem, SkiStation
 from .snow_depth import station_snow_depths
@@ -39,6 +40,8 @@ def suggestions():
         _("Où trouver de la neige près de Grenoble ?"),
         _("Quelles sont les dernières actualités et sorties ?"),
         _("Comment aller aux 7 Laux et acheter un forfait ?"),
+        _("Comment publier du matériel sur le Marketplace ?"),
+        _("Comment utiliser l’application ?"),
     ]
 
 
@@ -188,6 +191,9 @@ def assistant_chat(request):
         operations = {'+': operator.add, '-': operator.sub, '*': operator.mul, '/': operator.truediv}
         answer = _('La division par zéro est indéfinie.') if symbol == '/' and right == 0 else format(operations[symbol](left, right).normalize(), 'f')
         return Response({'answer': answer, 'mode': 'local', 'error_code': '', 'sources': [], 'updated_at': timezone.now()})
+    help_response = application_help(question, history, getattr(request, 'LANGUAGE_CODE', 'fr'))
+    if help_response:
+        return Response({**help_response, 'updated_at': timezone.now()})
     sources = retrieve_sources(question.strip(), history)
     mode = 'sources'
     error_code = 'not_configured'

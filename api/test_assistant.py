@@ -30,7 +30,7 @@ class AssistantTests(TestCase):
             return self.client.post('/api/assistant/chat/', data, format='json')
 
     def test_suggestions_and_embedded_ui_are_available_to_guests(self):
-        self.assertEqual(len(self.client.get('/api/assistant/chat/').data['suggestions']), 5)
+        self.assertEqual(len(self.client.get('/api/assistant/chat/').data['suggestions']), 7)
         page = self.client.get('/assistant/?embedded=1')
         self.assertEqual(page['X-Frame-Options'], 'SAMEORIGIN')
         self.assertContains(page, 'data-question-form')
@@ -99,3 +99,25 @@ class AssistantTests(TestCase):
             response = self.ask(question='Météo à Chamrousse ?')
         self.assertEqual(response.data['mode'], 'ai')
         self.assertEqual(provider.call_count, 2)
+
+    def test_application_help_is_available_without_provider_or_weather(self):
+        with patch('api.assistant.retrieve_sources') as retrieve, patch('api.assistant.urlopen') as provider:
+            for question, fragment in [
+                ('Como cadastrar materiais?', 'Entre na sua conta'),
+                ('Comment publier du matériel ?', 'Connectez-vous'),
+                ('How do I publish equipment?', 'Sign in'),
+            ]:
+                response = self.ask(question=question)
+                self.assertEqual(response.data['mode'], 'local')
+                self.assertIn(fragment, response.data['answer'])
+                self.assertEqual(response.data['sources'][0]['url'], '/ajouter-materiel/')
+            retrieve.assert_not_called()
+            provider.assert_not_called()
+
+    def test_application_help_followup_and_other_topics(self):
+        response = self.ask(question='Como modificar?', history=[{'role': 'user', 'content': 'Como cadastrar materiais?'}])
+        self.assertIn('Modificar anúncio', response.data['answer'])
+        self.assertEqual(response.data['sources'][0]['url'], '/ski-material-listings/')
+        self.assertIn('Perfil', self.ask(question='Como usar minha conta?').data['answer'])
+        self.assertIn('webcams', self.ask(question='Comment utiliser l’application ?').data['answer'])
+        self.assertEqual(self.ask(question='Qual o preço de aluguel de material?').data['mode'], 'sources')
