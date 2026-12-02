@@ -42,4 +42,6 @@
     <string name="planning_bus">Buslinie vorhanden</string>
     <string name="planning_budget">Budget Tagespass Erwachsene (€)</string>
     <string name="planning_read">Als gelesen markieren</string>
+    <string name="assistant_title">KI-Assistent</string>
+    <string name="assistant_error">Der Assistent konnte nicht geladen werden. Verbindung prüfen und erneut versuchen.</string>
 </resources>

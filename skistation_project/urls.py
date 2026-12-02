@@ -18,6 +18,7 @@ schema_view = get_schema_view(
 )
 
 urlpatterns = [
+    path("assistant/", views.assistant_page, name="assistant"),
     path('offline/', views.offline_routes, name='offline_routes'),
     path('route-offline-worker.js', views.route_offline_worker),
    path('i18n/', include('django.conf.urls.i18n')),

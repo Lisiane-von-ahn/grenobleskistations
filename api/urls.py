@@ -1,3 +1,4 @@
+from .assistant import assistant_chat
 from .station_planning import station_favorites, station_alerts
 from django.urls import path, include
 from django.views.generic import RedirectView
@@ -75,6 +76,7 @@ router.register(r'gamification/badges', GamificationBadgeViewSet, basename='badg
 router.register(r'gamification/user-badges', UserBadgeViewSet, basename='user-badges')
 
 urlpatterns = [
+    path("assistant/chat/", assistant_chat, name="assistant-chat"),
     path("station-favorites/", station_favorites),
     path("station-alerts/", station_alerts),
     path("station-weather/", station_weather, name="station-weather"),

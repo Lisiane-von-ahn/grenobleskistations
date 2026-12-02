@@ -1,0 +1,25 @@
+.assistant-fab { position: fixed; left: 16px; bottom: calc(var(--bottom-dock-height, 0px) + 22px + env(safe-area-inset-bottom, 0px)); z-index: 1030; display: flex; align-items: center; gap: .45rem; min-width: 60px; min-height: 56px; padding: .8rem 1rem; border: 0; border-radius: 22px; background: #086357; color: white; box-shadow: 0 6px 24px #063a7040; font-weight: 700; }
+.assistant-dialog { position: fixed; inset: auto auto calc(var(--bottom-dock-height, 0px) + 16px) 16px; margin: 0; padding: 0; width: min(460px, calc(100vw - 32px)); height: min(760px, calc(100dvh - var(--bottom-dock-height, 0px) - 32px)); max-height: calc(100dvh - var(--bottom-dock-height, 0px) - 32px); border: 1px solid #cfe0e8; border-radius: 22px; box-shadow: 0 20px 70px #092f4c55; background: #f2f7fa; }
+.assistant-dialog::backdrop { background: #092f4c70; }
+.assistant-dialog[open] { display: flex; flex-direction: column; }
+.assistant-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .65rem 1rem; color: white; background: #086357; }
+.assistant-dialog > header button { background: transparent; color: white; border: 0; min-height: 44px; min-width: 44px; font-size: 1.8rem; }
+.assistant-dialog iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
+.ski-assistant { max-width: 850px; margin: auto; padding: clamp(14px, 3vw, 28px); color: var(--app-text, #17344c); }
+.ski-assistant h1 { font-size: clamp(1.45rem, 5vw, 2rem); }
+.ski-assistant header small { display: block; line-height: 1.5; opacity: .8; }
+.assistant-suggestions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
+.assistant-suggestions button { min-height: 44px; padding: .55rem .8rem; border: 1px solid #b9d8d1; border-radius: 14px; background: var(--app-surface, white); color: var(--app-text, #17344c); text-align: left; }
+.assistant-message { border: 1px solid #d2e3e9; border-radius: 16px; background: var(--app-surface, white); margin-block: .8rem; padding: 1rem; overflow-wrap: anywhere; }
+.assistant-message.user { margin-left: 1.5rem; background: #e3f3ef; color: #17344c; }
+.assistant-message p { white-space: pre-wrap; margin: 0; color: inherit; }
+.assistant-message details { margin-top: .75rem; }
+.assistant-message summary { min-height: 44px; cursor: pointer; }
+.assistant-source { padding: .65rem 0; border-top: 1px solid #d2e3e9; }
+.assistant-source a { display: block; min-height: 36px; font-weight: 650; color: var(--mountain-accent, #086357); }
+.assistant-source small { display: block; white-space: pre-wrap; }
+.ski-assistant form { display: grid; gap: .6rem; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.ski-assistant textarea { width: 100%; min-height: 85px; border: 1px solid #b7cfd9; border-radius: 12px; padding: .75rem; color: #17344c; background: white; }
+.ski-assistant form > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ski-assistant button { min-height: 44px; }
+@media (max-width: 520px) { .assistant-dialog { inset: 8px; width: auto; height: calc(100dvh - 16px); max-height: none; } }

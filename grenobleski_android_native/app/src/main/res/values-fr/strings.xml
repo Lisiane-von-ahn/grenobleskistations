@@ -391,4 +391,6 @@
     <string name="planning_bus">Ligne de bus renseignée</string>
     <string name="planning_budget">Budget forfait adulte (€)</string>
     <string name="planning_read">Marquer comme lu</string>
+    <string name="assistant_title">Assistant IA</string>
+    <string name="assistant_error">Impossible de charger l’assistant. Vérifiez votre connexion et réessayez.</string>
 </resources>

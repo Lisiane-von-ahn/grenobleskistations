@@ -42,4 +42,6 @@
     <string name="planning_bus">Línea de autobús registrada</string>
     <string name="planning_budget">Presupuesto del forfait adulto (€)</string>
     <string name="planning_read">Marcar como leído</string>
+    <string name="assistant_title">Asistente IA</string>
+    <string name="assistant_error">No se pudo cargar el asistente. Revisa la conexión e inténtalo de nuevo.</string>
 </resources>

@@ -369,3 +369,6 @@ LOGGING = {
 }
 
 logging.captureWarnings(True)
+
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '').strip()
+ASSISTANT_MODEL = os.getenv('ASSISTANT_MODEL', 'gpt-4.1-mini').strip()

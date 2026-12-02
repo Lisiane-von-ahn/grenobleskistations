@@ -1362,6 +1362,7 @@
         {% endif %}
     </a>
 
+    {% if request.path != '/assistant/' %}{% include "partials/assistant_widget.html" %}{% endif %}
     <div class="site-bottom-dock" data-bottom-dock>
         <div id="cookie-banner" class="text-center">
             <p>{% trans "Nous utilisons des cookies nécessaires pour le fonctionnement du site et des cookies optionnels pour améliorer l'expérience." %} <a href="{% url 'privacy' %}" class="text-info">{% trans "Politique de confidentialité" %}</a></p>

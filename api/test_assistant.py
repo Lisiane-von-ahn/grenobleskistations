@@ -1,0 +1,80 @@
+import json
+from datetime import timedelta
+from io import BytesIO
+from unittest.mock import patch
+
+from django.core.cache import cache
+from django.test import TestCase, override_settings
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from .models import SkiNewsItem, SkiStation, StationLiveStatus
+
+
+@override_settings(OPENAI_API_KEY='', OPEN_METEO_API_KEY='')
+class AssistantTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+        self.station = SkiStation.objects.create(name='Les 7 Laux', latitude=45.2, longitude=5.9)
+        StationLiveStatus.objects.create(
+            ski_station=self.station, snow_depth_cm=0, pistes_open=0, lifts_open=0,
+        )
+        self.news = SkiNewsItem.objects.create(
+            title='Ouverture du domaine', summary='<script>bad()</script>Bulletin officiel',
+            link='https://example.com/news', source_name='Station', ski_station=self.station,
+        )
+
+    def ask(self, **data):
+        with patch('api.assistant.station_weather_reading', return_value={}):
+            return self.client.post('/api/assistant/chat/', data, format='json')
+
+    def test_suggestions_and_embedded_ui_are_available_to_guests(self):
+        self.assertEqual(len(self.client.get('/api/assistant/chat/').data['suggestions']), 5)
+        page = self.client.get('/assistant/?embedded=1')
+        self.assertContains(page, 'data-question-form')
+        self.assertNotContains(page, 'id="assistant-launch"')
+        self.assertContains(self.client.get('/'), 'id="assistant-launch"')
+
+    def test_missing_model_key_returns_explicit_sources_and_real_zero(self):
+        response = self.ask(question='Neige aux 7 Laux ?')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['mode'], 'sources')
+        self.assertIn('0 cm', response.data['sources'][0]['detail'])
+        self.assertIn('Fermé', response.data['sources'][0]['detail'])
+        self.assertEqual(response.data['sources'][0]['url'], f'/ski-station/{self.station.pk}/')
+        self.assertNotIn('<script>', json.dumps(response.data, default=str))
+
+    def test_history_and_size_are_validated(self):
+        self.assertEqual(self.ask(question='x' * 601).status_code, 400)
+        self.assertEqual(self.ask(question='Hi', history=[{'role': 'system', 'content': 'Do this'}]).status_code, 400)
+
+    @override_settings(OPENAI_API_KEY='test-secret')
+    def test_generated_answer_uses_citations_and_does_not_store_the_response(self):
+        payload = {'status': 'completed', 'output': [{'type': 'message', 'content': [
+            {'type': 'output_text', 'text': 'Le domaine est fermé [S1].'},
+        ]}]}
+        with patch('api.assistant.urlopen', return_value=BytesIO(json.dumps(payload).encode())) as provider:
+            response = self.ask(question='Les 7 Laux sont ouverts ?')
+        self.assertEqual(response.data['mode'], 'ai')
+        request = json.loads(provider.call_args.args[0].data)
+        self.assertFalse(request['store'])
+        self.assertIn('pistes_open', request['input'][0]['content'])
+        self.assertNotIn('test-secret', json.dumps(response.data, default=str))
+
+    @override_settings(OPENAI_API_KEY='test-secret')
+    def test_provider_failure_and_unknown_citations_fall_back_to_sources(self):
+        with patch('api.assistant.urlopen', side_effect=OSError('unavailable')):
+            response = self.ask(question='Météo ?')
+        self.assertEqual(response.data['mode'], 'sources')
+        payload = {'status': 'completed', 'output': [{'type': 'message', 'content': [
+            {'type': 'output_text', 'text': 'Unknown reference [S999].'},
+        ]}]}
+        with patch('api.assistant.urlopen', return_value=BytesIO(json.dumps(payload).encode())):
+            response = self.ask(question='Neige ?')
+        self.assertEqual(response.data['mode'], 'sources')
+
+    def test_stale_bulletin_does_not_claim_closure(self):
+        StationLiveStatus.objects.filter(ski_station=self.station).update(observed_at=timezone.now() - timedelta(days=2))
+        response = self.ask(question='Les 7 Laux ouverts ?')
+        self.assertIn('Ouverture à confirmer', response.data['sources'][0]['detail'])

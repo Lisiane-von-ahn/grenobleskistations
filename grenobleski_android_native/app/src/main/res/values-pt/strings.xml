@@ -42,4 +42,6 @@
     <string name="planning_bus">Linha de ônibus cadastrada</string>
     <string name="planning_budget">Orçamento do passe adulto (€)</string>
     <string name="planning_read">Marcar como lido</string>
+    <string name="assistant_title">Assistente IA</string>
+    <string name="assistant_error">Não foi possível carregar o assistente. Verifique a conexão e tente novamente.</string>
 </resources>

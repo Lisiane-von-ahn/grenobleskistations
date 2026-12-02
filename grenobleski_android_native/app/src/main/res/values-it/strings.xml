@@ -42,4 +42,6 @@
     <string name="planning_bus">Linea autobus indicata</string>
     <string name="planning_budget">Budget skipass adulto (€)</string>
     <string name="planning_read">Segna come letto</string>
+    <string name="assistant_title">Assistente IA</string>
+    <string name="assistant_error">Impossibile caricare l’assistente. Controlla la connessione e riprova.</string>
 </resources>

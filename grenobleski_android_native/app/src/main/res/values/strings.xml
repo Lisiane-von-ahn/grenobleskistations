@@ -418,4 +418,6 @@
     <string name="planning_bus">Bus line listed</string>
     <string name="planning_budget">Adult day pass budget (€)</string>
     <string name="planning_read">Mark as read</string>
+    <string name="assistant_title">AI assistant</string>
+    <string name="assistant_error">The assistant could not load. Check your connection and try again.</string>
 </resources>

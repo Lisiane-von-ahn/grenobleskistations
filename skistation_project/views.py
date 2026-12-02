@@ -3233,3 +3233,12 @@ self.addEventListener('fetch', event => {
 @require_GET
 def offline_routes(request):
     return render(request, 'offline.html')
+
+
+@require_GET
+def assistant_page(request):
+    return render(request, 'assistant.html', {
+        'assistant_embedded': request.GET.get('embedded') == '1',
+        'assistant_app': request.GET.get('app') == '1',
+        'assistant_base': 'partials/route_embedded_base.html' if request.GET.get('embedded') == '1' else 'base.html',
+    })

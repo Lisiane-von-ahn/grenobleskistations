@@ -1,0 +1,8 @@
+{% load i18n static %}
+<link rel="stylesheet" href="{% static 'css/assistant.css' %}">
+<button type="button" class="assistant-fab" id="assistant-launch" aria-label="{% trans 'Ouvrir l’assistant GrenobleSki' %}" aria-haspopup="dialog"><i class="fas fa-comment-dots" aria-hidden="true"></i><span>IA</span></button>
+<dialog class="assistant-dialog" id="assistant-dialog" aria-label="{% trans 'Assistant GrenobleSki' %}">
+    <header><strong>{% trans "Assistant GrenobleSki" %}</strong><button type="button" id="assistant-close" aria-label="{% trans 'Fermer' %}">×</button></header>
+    <iframe title="{% trans 'Conversation avec l’assistant' %}" data-src="{% url 'assistant' %}?embedded=1"></iframe>
+</dialog>
+<script src="{% static 'js/assistant-widget.js' %}" defer></script>

@@ -40,10 +40,10 @@ import fr.grenobleski.nativeapp.R
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun StationRouteDialog(stationId: Int, onDismiss: () -> Unit) {
+internal fun StationRouteDialog(stationId: Int, assistant: Boolean = false, onDismiss: () -> Unit) {
     val base = Uri.parse(BuildConfig.API_BASE_URL)
-    val path = "/ski-station/$stationId/route/"
-    val url = base.buildUpon().path(path).clearQuery().appendQueryParameter("embedded", "1").build()
+    val path = if (assistant) "/assistant/" else "/ski-station/$stationId/route/"
+    val url = base.buildUpon().path(path).clearQuery().appendQueryParameter("embedded", "1").appendQueryParameter("app", if (assistant) "1" else "0").build()
     var attempt by remember(stationId) { mutableIntStateOf(0) }
     var failed by remember(stationId, attempt) { mutableStateOf(false) }
     var loading by remember(stationId, attempt) { mutableStateOf(true) }
@@ -62,12 +62,12 @@ internal fun StationRouteDialog(stationId: Int, onDismiss: () -> Unit) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.getting_there_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(if (assistant) R.string.assistant_title else R.string.getting_there_title), style = MaterialTheme.typography.titleMedium)
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
                 }
                 if (failed) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(stringResource(R.string.route_load_error))
+                        Text(stringResource(if (assistant) R.string.assistant_error else R.string.route_load_error))
                         OutlinedButton(onClick = { attempt++ }) { Text(stringResource(R.string.refresh)) }
                     }
                 } else {
@@ -85,8 +85,14 @@ internal fun StationRouteDialog(stationId: Int, onDismiss: () -> Unit) {
                                     webViewClient = object : WebViewClient() {
                                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                                             val target = request.url
-                                            return target.scheme != base.scheme || target.host != base.host ||
-                                                target.port != base.port || target.path !in setOf(path, "/offline/")
+                                            val allowed = target.scheme == base.scheme && target.host == base.host &&
+                                                target.port == base.port && target.path in setOf(path, "/offline/")
+                                            if (!allowed && assistant && target.scheme == "https") {
+                                                runCatching {
+                                                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, target))
+                                                }
+                                            }
+                                            return !allowed
                                         }
 
                                         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
@@ -99,7 +105,7 @@ internal fun StationRouteDialog(stationId: Int, onDismiss: () -> Unit) {
 
                                         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                                             if (request.isForMainFrame) {
-                                                if (view.url?.contains("/offline/") == true) failed = true
+                                                if (assistant || view.url?.contains("/offline/") == true) failed = true
                                                 else view.loadUrl(base.buildUpon().path("/offline/").clearQuery().build().toString())
                                             }
                                         }

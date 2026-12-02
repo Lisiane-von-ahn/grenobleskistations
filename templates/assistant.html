@@ -1,0 +1,20 @@
+{% extends assistant_base %}
+{% load i18n static %}
+{% block title %}{% trans "Assistant GrenobleSki" %}{% endblock %}
+{% block content %}
+<section class="ski-assistant" data-assistant data-sources="{% trans 'Sources consultées' %}" data-app="{{ assistant_app|yesno:'1,0' }}" data-endpoint="{% url 'assistant-chat' %}" data-error="{% trans 'La réponse est indisponible. Réessayez dans quelques instants.' %}" data-wait="{% trans 'Recherche dans les sources…' %}">
+    <header><h1>{% trans "Assistant GrenobleSki" %}</h1>
+    <p>{% trans "Posez vos questions sur les stations, la météo, la neige et les actualités." %}</p>
+    <small>{% trans "Votre question et les sources utiles sont envoyées au service IA lorsqu’il est activé. Évitez les informations personnelles." %}</small></header>
+    <div class="assistant-suggestions" data-suggestions aria-label="{% trans 'Questions suggérées' %}"></div>
+    <div class="assistant-messages" data-messages aria-live="polite" aria-relevant="additions"></div>
+    <p data-status role="status"></p>
+    <form data-question-form>
+        <label for="assistant-question">{% trans "Votre question" %}</label>
+        <textarea id="assistant-question" name="question" maxlength="600" rows="2" required placeholder="{% trans 'Quelle station choisir aujourd’hui ?' %}"></textarea>
+        <div><button type="submit" class="btn btn-primary">{% trans "Envoyer" %}</button><button type="button" class="btn btn-outline-secondary" data-clear>{% trans "Nouvelle conversation" %}</button></div>
+    </form>
+</section>
+<link rel="stylesheet" href="{% static 'css/assistant.css' %}">
+<script src="{% static 'js/assistant.js' %}" defer></script>
+{% endblock %}

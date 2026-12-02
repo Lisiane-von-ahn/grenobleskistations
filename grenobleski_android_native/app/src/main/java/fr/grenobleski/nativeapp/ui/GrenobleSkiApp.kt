@@ -821,6 +821,11 @@ private fun NativeShell(
         }
     }
 
+    var assistantOpen by remember { mutableStateOf(false) }
+    if (assistantOpen) {
+        StationRouteDialog(-1, assistant = true, onDismiss = { assistantOpen = false })
+    }
+
     Scaffold(
         containerColor = Color(0xFFF5FAFF),
         topBar = {
@@ -872,37 +877,45 @@ private fun NativeShell(
             )
         },
         floatingActionButton = {
-            when (state.selectedTab) {
-                NativeTab.STORIES -> {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.End) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.End) {
+                ExtendedFloatingActionButton(
+                    onClick = { assistantOpen = true },
+                    text = { Text(stringResource(R.string.assistant_title)) },
+                    icon = { Text("✦") },
+                    shape = RoundedCornerShape(18.dp),
+                )
+                when (state.selectedTab) {
+                    NativeTab.STORIES -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.End) {
+                            ExtendedFloatingActionButton(
+                                onClick = { if (isGuest) onRequestLogin() else publishStoryDialogOpen = true },
+                                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                                text = { Text(stringResource(id = R.string.fab_add_story)) },
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                shape = RoundedCornerShape(18.dp),
+                            )
+                        }
+                    }
+                    NativeTab.MARKETPLACE -> {
                         ExtendedFloatingActionButton(
-                            onClick = { if (isGuest) onRequestLogin() else publishStoryDialogOpen = true },
-                            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                            text = { Text(stringResource(id = R.string.fab_add_story)) },
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            onClick = { if (isGuest) onRequestLogin() else publishDialogOpen = true },
+                            icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(id = R.string.publish_article)) },
+                            text = { Text(stringResource(id = R.string.publish_article)) },
                             shape = RoundedCornerShape(18.dp),
                         )
                     }
-                }
-                NativeTab.MARKETPLACE -> {
-                    ExtendedFloatingActionButton(
-                        onClick = { if (isGuest) onRequestLogin() else publishDialogOpen = true },
-                        icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(id = R.string.publish_article)) },
-                        text = { Text(stringResource(id = R.string.publish_article)) },
-                        shape = RoundedCornerShape(18.dp),
-                    )
-                }
-                NativeTab.PARTNERS -> {
-                    ExtendedFloatingActionButton(
-                        onClick = { if (isGuest) onRequestLogin() else publishPartnerDialogOpen = true },
-                        icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(id = R.string.publish_partner_post)) },
-                        text = { Text(stringResource(id = R.string.publish_partner_post)) },
-                        shape = RoundedCornerShape(18.dp),
-                    )
-                }
-                else -> {
-                    // Keep other tabs visually clean: navigation is available from bottom bar + More panel.
+                    NativeTab.PARTNERS -> {
+                        ExtendedFloatingActionButton(
+                            onClick = { if (isGuest) onRequestLogin() else publishPartnerDialogOpen = true },
+                            icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(id = R.string.publish_partner_post)) },
+                            text = { Text(stringResource(id = R.string.publish_partner_post)) },
+                            shape = RoundedCornerShape(18.dp),
+                        )
+                    }
+                    else -> {
+                        // Keep other tabs visually clean: navigation is available from bottom bar + More panel.
+                    }
                 }
             }
         },
