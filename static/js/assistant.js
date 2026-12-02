@@ -61,7 +61,7 @@
                 item.append(link, detail);
                 sources.append(item);
             }
-            article.append(sources);
+            if (data.sources.length) article.append(sources);
             history.push({role: 'user', content: text}, {role: 'assistant', content: data.answer.slice(0, 2000)});
             history.splice(0, Math.max(0, history.length - 6));
             status.textContent = '';

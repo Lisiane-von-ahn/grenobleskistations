@@ -3,6 +3,8 @@ import json
 import logging
 import re
 import unicodedata
+from decimal import Decimal
+import operator
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from urllib.error import HTTPError
@@ -136,8 +138,16 @@ def generate_answer(question, history, sources, language):
         headers={'x-goog-api-key': settings.GEMINI_API_KEY, 'Content-Type': 'application/json'},
         method='POST',
     )
-    with urlopen(request, timeout=22) as response:
-        result = json.load(response)
+    for attempt in range(2):
+        try:
+            with urlopen(request, timeout=10) as response:
+                result = json.load(response)
+            break
+        except HTTPError as error:
+            if attempt == 0 and error.code in (500, 502, 503, 504):
+                error.close()
+                continue
+            raise
     candidates = result.get('candidates') or []
     if not candidates or candidates[0].get('finishReason') != 'STOP':
         raise ValueError('Incomplete model response')
@@ -168,6 +178,13 @@ def assistant_chat(request):
         or not isinstance(item.get('content'), str) or len(item['content']) > 2000 for item in history
     ):
         return Response({'detail': _('Historique invalide.')}, status=400)
+    calculation = re.fullmatch(r"\s*([0-9]{1,8}(?:[.,][0-9]{1,6})?)\s*([+*/-])\s*([0-9]{1,8}(?:[.,][0-9]{1,6})?)\s*[=?]?\s*", question)
+    if calculation:
+        left, symbol, right = calculation.groups()
+        left, right = Decimal(left.replace(',', '.')), Decimal(right.replace(',', '.'))
+        operations = {'+': operator.add, '-': operator.sub, '*': operator.mul, '/': operator.truediv}
+        answer = _('La division par zéro est indéfinie.') if symbol == '/' and right == 0 else format(operations[symbol](left, right).normalize(), 'f')
+        return Response({'answer': answer, 'mode': 'local', 'error_code': '', 'sources': [], 'updated_at': timezone.now()})
     sources = retrieve_sources(question.strip(), history)
     mode = 'sources'
     error_code = 'not_configured'
@@ -201,6 +218,10 @@ def assistant_chat(request):
         except (OSError, ValueError, KeyError, TypeError) as error:
             error_code = 'provider_timeout' if isinstance(error, TimeoutError) else 'invalid_response'
             logger.warning('Assistant provider unavailable: %s', error_code)
+    if error_code == 'quota_exceeded':
+        answer = _('La limite de requêtes Gemini est atteinte. Vous pouvez consulter les sources ci-dessous et réessayer plus tard.')
+    elif error_code in ('provider_http_500', 'provider_http_502', 'provider_http_503', 'provider_http_504', 'provider_timeout'):
+        answer = _('Le service IA est temporairement occupé. Réessayez dans quelques instants ; les sources restent disponibles ci-dessous.')
     cards = []
     for source in sources:
         data = source['data']

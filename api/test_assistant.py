@@ -80,3 +80,22 @@ class AssistantTests(TestCase):
         StationLiveStatus.objects.filter(ski_station=self.station).update(observed_at=timezone.now() - timedelta(days=2))
         response = self.ask(question='Les 7 Laux ouverts ?')
         self.assertIn('Ouverture à confirmer', response.data['sources'][0]['detail'])
+
+    def test_simple_calculation_does_not_depend_on_sources_or_provider(self):
+        with patch('api.assistant.retrieve_sources') as retrieve:
+            for question, answer in [('1+1', '2'), ('2,5 * 4', '10'), ('10/4', '2.5')]:
+                response = self.ask(question=question)
+                self.assertEqual(response.data['answer'], answer)
+                self.assertEqual(response.data['mode'], 'local')
+                self.assertEqual(response.data['sources'], [])
+            retrieve.assert_not_called()
+
+    @override_settings(GEMINI_API_KEY='test-secret')
+    def test_gemini_temporary_error_is_retried_once(self):
+        from urllib.error import HTTPError
+        failure = HTTPError('https://generativelanguage.googleapis.com', 503, 'Unavailable', {}, BytesIO(b'{}'))
+        payload = {'candidates': [{'finishReason': 'STOP', 'content': {'parts': [{'text': 'Bulletin [S1].'}]}}]}
+        with patch('api.assistant.urlopen', side_effect=[failure, BytesIO(json.dumps(payload).encode())]) as provider:
+            response = self.ask(question='Météo à Chamrousse ?')
+        self.assertEqual(response.data['mode'], 'ai')
+        self.assertEqual(provider.call_count, 2)
