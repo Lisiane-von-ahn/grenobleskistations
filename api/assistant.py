@@ -123,21 +123,27 @@ def generate_answer(question, history, sources, language):
         "Do not output HTML or external URLs, link references are handled by the application."
     )
     payload = {
-        'model': settings.ASSISTANT_MODEL, 'store': False, 'max_output_tokens': 900,
-        'instructions': instructions,
-        'input': [{'role': 'user', 'content': json.dumps({
+        'systemInstruction': {'parts': [{'text': instructions}]},
+        'contents': [{'role': 'user', 'parts': [{'text': json.dumps({
             'question': question, 'history': history, 'sources': sources,
-        }, ensure_ascii=False, default=str)}],
+        }, ensure_ascii=False, default=str)}]}],
+        'generationConfig': {'maxOutputTokens': 1200, 'temperature': 0.2},
     }
-    request = Request('https://api.openai.com/v1/responses', data=json.dumps(payload).encode(),
-                      headers={'Authorization': f'Bearer {settings.OPENAI_API_KEY}', 'Content-Type': 'application/json'}, method='POST')
+    request = Request(
+        f'https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent',
+        data=json.dumps(payload).encode(),
+        headers={'x-goog-api-key': settings.GEMINI_API_KEY, 'Content-Type': 'application/json'},
+        method='POST',
+    )
     with urlopen(request, timeout=22) as response:
         result = json.load(response)
-    if result.get('status') != 'completed':
+    candidates = result.get('candidates') or []
+    if not candidates or candidates[0].get('finishReason') != 'STOP':
         raise ValueError('Incomplete model response')
-    answer = '\n'.join(part.get('text', '') for item in result.get('output', [])
-                       if item.get('type') == 'message' for part in item.get('content', [])
-                       if part.get('type') == 'output_text').strip()
+    answer = '\n'.join(
+        part.get('text', '') for part in candidates[0].get('content', {}).get('parts', [])
+        if not part.get('thought')
+    ).strip()
     known = {source['id'] for source in sources}
     references = set(re.findall(r'\[(S[0-9]+)\]', answer))
     if not answer or not references or not references.issubset(known):
@@ -151,7 +157,7 @@ def generate_answer(question, history, sources, language):
 @throttle_classes([AssistantThrottle])
 def assistant_chat(request):
     if request.method == 'GET':
-        return Response({'suggestions': suggestions(), 'ai_available': bool(settings.OPENAI_API_KEY)})
+        return Response({'suggestions': suggestions(), 'ai_available': bool(settings.GEMINI_API_KEY)})
     question = request.data.get('question')
     history = request.data.get('history', [])
     if not isinstance(question, str) or not 1 <= len(question.strip()) <= 600:
@@ -164,7 +170,7 @@ def assistant_chat(request):
     sources = retrieve_sources(question.strip(), history)
     mode = 'sources'
     answer = _('Voici les sources disponibles pour votre question. La synthèse IA est momentanément indisponible.')
-    if settings.OPENAI_API_KEY:
+    if settings.GEMINI_API_KEY:
         try:
             answer = generate_answer(question.strip(), history, sources, getattr(request, 'LANGUAGE_CODE', 'fr'))
             mode = 'ai'

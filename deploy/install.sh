@@ -132,17 +132,17 @@ ensure_env_file() {
 
   local env_file="${APP_DIR}/.env"
   local secret_key=""
-  local assistant_model="${ASSISTANT_MODEL:-}"
-  local assistant_key="${OPENAI_API_KEY:-}"
+  local assistant_model="${GEMINI_MODEL:-}"
+  local assistant_key="${GEMINI_API_KEY:-}"
   local open_meteo_key="${OPEN_METEO_API_KEY:-}"
   local google_routes_key="${GOOGLE_ROUTES_API_KEY:-}"
 
   if [[ -f "${env_file}" ]]; then
     if [[ -z "${assistant_model}" ]]; then
-      assistant_model="$(grep -E '^ASSISTANT_MODEL=' "${env_file}" | tail -n1 | cut -d= -f2- || true)"
+      assistant_model="$(grep -E '^GEMINI_MODEL=' "${env_file}" | tail -n1 | cut -d= -f2- || true)"
     fi
     if [[ -z "${assistant_key}" ]]; then
-      assistant_key="$(grep -E '^OPENAI_API_KEY=' "${env_file}" | tail -n1 | cut -d= -f2- || true)"
+      assistant_key="$(grep -E '^GEMINI_API_KEY=' "${env_file}" | tail -n1 | cut -d= -f2- || true)"
     fi
     if [[ -z "${open_meteo_key}" ]]; then
       open_meteo_key="$(grep -E '^OPEN_METEO_API_KEY=' "${env_file}" | tail -n1 | cut -d= -f2- || true)"
@@ -183,8 +183,8 @@ DJANGO_SECRET_KEY=${secret_key}
 WEATHER_API_KEY=${WEATHER_API_KEY_ARG}
 GOOGLE_ROUTES_API_KEY=${google_routes_key}
 OPEN_METEO_API_KEY=${open_meteo_key}
-OPENAI_API_KEY=${assistant_key}
-ASSISTANT_MODEL=${assistant_model:-gpt-4.1-mini}
+GEMINI_API_KEY=${assistant_key}
+GEMINI_MODEL=${assistant_model:-gemini-2.5-flash-lite}
 RUN_SEED_ON_STARTUP=false
 RUN_MIGRATIONS_ON_STARTUP=false
 

@@ -11,7 +11,7 @@ from rest_framework.test import APIClient
 from .models import SkiNewsItem, SkiStation, StationLiveStatus
 
 
-@override_settings(OPENAI_API_KEY='', OPEN_METEO_API_KEY='')
+@override_settings(GEMINI_API_KEY='', OPEN_METEO_API_KEY='')
 class AssistantTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -49,27 +49,28 @@ class AssistantTests(TestCase):
         self.assertEqual(self.ask(question='x' * 601).status_code, 400)
         self.assertEqual(self.ask(question='Hi', history=[{'role': 'system', 'content': 'Do this'}]).status_code, 400)
 
-    @override_settings(OPENAI_API_KEY='test-secret')
-    def test_generated_answer_uses_citations_and_does_not_store_the_response(self):
-        payload = {'status': 'completed', 'output': [{'type': 'message', 'content': [
-            {'type': 'output_text', 'text': 'Le domaine est fermé [S1].'},
-        ]}]}
+    @override_settings(GEMINI_API_KEY='test-secret')
+    def test_generated_answer_uses_citations_and_the_gemini_api(self):
+        payload = {'candidates': [{'finishReason': 'STOP', 'content': {'parts': [
+            {'text': 'Le domaine est fermé [S1].'},
+        ]}}]}
         with patch('api.assistant.urlopen', return_value=BytesIO(json.dumps(payload).encode())) as provider:
             response = self.ask(question='Les 7 Laux sont ouverts ?')
         self.assertEqual(response.data['mode'], 'ai')
         request = json.loads(provider.call_args.args[0].data)
-        self.assertFalse(request['store'])
-        self.assertIn('pistes_open', request['input'][0]['content'])
+        self.assertIn('generativelanguage.googleapis.com', provider.call_args.args[0].full_url)
+        self.assertEqual(provider.call_args.args[0].get_header('X-goog-api-key'), 'test-secret')
+        self.assertIn('pistes_open', request['contents'][0]['parts'][0]['text'])
         self.assertNotIn('test-secret', json.dumps(response.data, default=str))
 
-    @override_settings(OPENAI_API_KEY='test-secret')
+    @override_settings(GEMINI_API_KEY='test-secret')
     def test_provider_failure_and_unknown_citations_fall_back_to_sources(self):
         with patch('api.assistant.urlopen', side_effect=OSError('unavailable')):
             response = self.ask(question='Météo ?')
         self.assertEqual(response.data['mode'], 'sources')
-        payload = {'status': 'completed', 'output': [{'type': 'message', 'content': [
-            {'type': 'output_text', 'text': 'Unknown reference [S999].'},
-        ]}]}
+        payload = {'candidates': [{'finishReason': 'STOP', 'content': {'parts': [
+            {'text': 'Unknown reference [S999].'},
+        ]}}]}
         with patch('api.assistant.urlopen', return_value=BytesIO(json.dumps(payload).encode())):
             response = self.ask(question='Neige ?')
         self.assertEqual(response.data['mode'], 'sources')

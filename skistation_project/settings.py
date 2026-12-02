@@ -370,5 +370,5 @@ LOGGING = {
 
 logging.captureWarnings(True)
 
-OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '').strip()
-ASSISTANT_MODEL = os.getenv('ASSISTANT_MODEL', 'gpt-4.1-mini').strip()
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '').strip()
+GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash-lite').strip()
