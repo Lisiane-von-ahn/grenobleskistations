@@ -5,6 +5,7 @@ import re
 import unicodedata
 from decimal import Decimal
 import operator
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from urllib.error import HTTPError
@@ -138,13 +139,14 @@ def generate_answer(question, history, sources, language):
         headers={'x-goog-api-key': settings.GEMINI_API_KEY, 'Content-Type': 'application/json'},
         method='POST',
     )
+    deadline = time.monotonic() + 22
     for attempt in range(2):
         try:
-            with urlopen(request, timeout=10) as response:
+            with urlopen(request, timeout=max(1, deadline - time.monotonic())) as response:
                 result = json.load(response)
             break
         except HTTPError as error:
-            if attempt == 0 and error.code in (500, 502, 503, 504):
+            if attempt == 0 and error.code in (500, 502, 503, 504) and deadline - time.monotonic() > 1:
                 error.close()
                 continue
             raise
