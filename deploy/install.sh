@@ -152,6 +152,9 @@ ensure_env_file() {
       google_routes_key="$(grep -E '^GOOGLE_ROUTES_API_KEY=' "${env_file}" | tail -n1 | cut -d= -f2- || true)"
     fi
   fi
+  if [[ "${assistant_model}" == "gemini-2.5-flash-lite" ]]; then
+    assistant_model="gemini-3.1-flash-lite"
+  fi
   if [[ -z "${secret_key}" ]]; then
     secret_key="$(rand_hex_64)"
   fi
@@ -184,7 +187,7 @@ WEATHER_API_KEY=${WEATHER_API_KEY_ARG}
 GOOGLE_ROUTES_API_KEY=${google_routes_key}
 OPEN_METEO_API_KEY=${open_meteo_key}
 GEMINI_API_KEY=${assistant_key}
-GEMINI_MODEL=${assistant_model:-gemini-2.5-flash-lite}
+GEMINI_MODEL=${assistant_model:-gemini-3.1-flash-lite}
 RUN_SEED_ON_STARTUP=false
 RUN_MIGRATIONS_ON_STARTUP=false
 
