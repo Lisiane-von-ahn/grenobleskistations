@@ -180,9 +180,10 @@ def assistant_chat(request):
         or not isinstance(item.get('content'), str) or len(item['content']) > 2000 for item in history
     ):
         return Response({'detail': _('Historique invalide.')}, status=400)
-    calculation = re.fullmatch(r"\s*([0-9]{1,8}(?:[.,][0-9]{1,6})?)\s*([+*/-])\s*([0-9]{1,8}(?:[.,][0-9]{1,6})?)\s*[=?]?\s*", question)
+    calculation = re.fullmatch(r"\s*([0-9]{1,8}(?:[.,][0-9]{1,6})?)\s*([+*/xX×÷-])\s*([0-9]{1,8}(?:[.,][0-9]{1,6})?)\s*[=?]?\s*", question)
     if calculation:
         left, symbol, right = calculation.groups()
+        symbol = {'x': '*', 'X': '*', '×': '*', '÷': '/'}.get(symbol, symbol)
         left, right = Decimal(left.replace(',', '.')), Decimal(right.replace(',', '.'))
         operations = {'+': operator.add, '-': operator.sub, '*': operator.mul, '/': operator.truediv}
         answer = _('La division par zéro est indéfinie.') if symbol == '/' and right == 0 else format(operations[symbol](left, right).normalize(), 'f')

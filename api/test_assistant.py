@@ -83,7 +83,7 @@ class AssistantTests(TestCase):
 
     def test_simple_calculation_does_not_depend_on_sources_or_provider(self):
         with patch('api.assistant.retrieve_sources') as retrieve:
-            for question, answer in [('1+1', '2'), ('2,5 * 4', '10'), ('10/4', '2.5')]:
+            for question, answer in [('1+1', '2'), ('1x5', '5'), ('1 X 5', '5'), ('2×3', '6'), ('10÷4', '2.5'), ('2,5 * 4', '10'), ('10/4', '2.5')]:
                 response = self.ask(question=question)
                 self.assertEqual(response.data['answer'], answer)
                 self.assertEqual(response.data['mode'], 'local')
