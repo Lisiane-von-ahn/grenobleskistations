@@ -32,6 +32,7 @@ class AssistantTests(TestCase):
     def test_suggestions_and_embedded_ui_are_available_to_guests(self):
         self.assertEqual(len(self.client.get('/api/assistant/chat/').data['suggestions']), 5)
         page = self.client.get('/assistant/?embedded=1')
+        self.assertEqual(page['X-Frame-Options'], 'SAMEORIGIN')
         self.assertContains(page, 'data-question-form')
         self.assertNotContains(page, 'id="assistant-launch"')
         self.assertContains(self.client.get('/'), 'id="assistant-launch"')

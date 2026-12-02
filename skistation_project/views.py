@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.views.decorators.cache import cache_control, never_cache
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from django.conf import settings
 from django.contrib.auth import login
@@ -3235,6 +3236,7 @@ def offline_routes(request):
     return render(request, 'offline.html')
 
 
+@xframe_options_sameorigin
 @require_GET
 def assistant_page(request):
     return render(request, 'assistant.html', {
