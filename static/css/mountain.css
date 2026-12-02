@@ -103,6 +103,8 @@ main :focus-visible {
 
 .header-area.header-sticky {
     position: relative;
+    height: auto;
+    transition: none;
     min-height: 0;
     background: linear-gradient(110deg, #0d2f42, #136363);
     box-shadow: 0 4px 18px rgb(9 37 53 / 16%);
