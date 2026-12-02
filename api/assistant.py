@@ -5,6 +5,7 @@ import re
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from django.conf import settings
@@ -169,13 +170,37 @@ def assistant_chat(request):
         return Response({'detail': _('Historique invalide.')}, status=400)
     sources = retrieve_sources(question.strip(), history)
     mode = 'sources'
+    error_code = 'not_configured'
     answer = _('Voici les sources disponibles pour votre question. La synthèse IA est momentanément indisponible.')
     if settings.GEMINI_API_KEY:
         try:
             answer = generate_answer(question.strip(), history, sources, getattr(request, 'LANGUAGE_CODE', 'fr'))
             mode = 'ai'
-        except (OSError, ValueError, KeyError, TypeError):
-            logger.warning('Assistant provider unavailable')
+            error_code = ''
+        except HTTPError as error:
+            error_code = f'provider_http_{error.code}'
+            try:
+                failure = json.load(error).get('error', {})
+                message = failure.get('message', '').casefold()
+                reasons = [detail.get('reason') for detail in failure.get('details', []) if isinstance(detail, dict)]
+                if 'api_key_invalid' in [str(reason).casefold() for reason in reasons] or 'api key not valid' in message:
+                    error_code = 'invalid_key'
+                elif 'api_key_service_blocked' in [str(reason).casefold() for reason in reasons] or 'has not been used' in message or 'is disabled' in message:
+                    error_code = 'service_disabled'
+                elif error.code == 429:
+                    error_code = 'quota_exceeded'
+                elif error.code == 404:
+                    error_code = 'model_unavailable'
+                elif 'location' in message:
+                    error_code = 'region_unavailable'
+            except (OSError, ValueError, AttributeError, TypeError):
+                pass
+            finally:
+                error.close()
+            logger.warning('Assistant provider unavailable: %s', error_code)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            error_code = 'provider_timeout' if isinstance(error, TimeoutError) else 'invalid_response'
+            logger.warning('Assistant provider unavailable: %s', error_code)
     cards = []
     for source in sources:
         data = source['data']
@@ -196,4 +221,4 @@ def assistant_chat(request):
         else:
             detail = f"{data.get('publisher', '')} · {data['published_at'].isoformat()}\n{data['summary']}"
         cards.append({'id': source['id'], 'title': source['title'], 'url': source['url'], 'detail': detail})
-    return Response({'answer': answer, 'mode': mode, 'sources': cards, 'updated_at': timezone.now()})
+    return Response({'answer': answer, 'mode': mode, 'error_code': error_code, 'sources': cards, 'updated_at': timezone.now()})
