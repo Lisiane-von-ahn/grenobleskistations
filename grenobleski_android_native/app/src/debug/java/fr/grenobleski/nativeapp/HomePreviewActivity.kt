@@ -89,6 +89,8 @@ private fun HomePreview() {
                 onOpenStations = {},
                 onOpenProfile = {},
                 onOpenBusLines = {},
+                onOpenPartners = {},
+                onOpenStories = {},
                 onOpenUrl = {},
             )
         }

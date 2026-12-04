@@ -201,3 +201,30 @@ msgstr "Musées, spectacles et sciences : les nouvelles des lieux culturels."
 #: templates/index.html
 msgid "Read at the source"
 msgstr "Lire chez l’éditeur"
+
+msgid "La montagne se partage"
+msgstr "La montagne se partage"
+
+msgid "Un trajet, une rencontre, un moment à partager."
+msgstr "Un trajet, une rencontre, un moment à partager."
+
+msgid "Covoiturage et sorties"
+msgstr "Covoiturage et sorties"
+
+msgid "Proposez un trajet ou rejoignez une sortie."
+msgstr "Proposez un trajet ou rejoignez une sortie."
+
+msgid "Vos moments en montagne, pendant 24 h."
+msgstr "Vos moments en montagne, pendant 24 h."
+
+msgid "Communauté"
+msgstr "Communauté"
+
+msgid "Stations, neige, covoiturage, stories : posez vos questions et découvrez comment utiliser GrenobleSki."
+msgstr "Stations, neige, covoiturage, stories : posez vos questions et découvrez comment utiliser GrenobleSki."
+
+msgid "Comment partager un trajet ou publier une story ?"
+msgstr "Comment partager un trajet ou publier une story ?"
+
+msgid "Stories"
+msgstr "Stories"

@@ -1,4 +1,5 @@
 """A read-only assistant grounded in dated GrenobleSki sources."""
+import hashlib
 import json
 import logging
 import re
@@ -12,6 +13,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.html import strip_tags
@@ -22,6 +24,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
 from .assistant_help import application_help
+from .assistant_summary import response_language, source_summary
 from .discovery import estimate_ski_crowd, ski_assessment, station_weather_reading
 from .models import SkiNewsItem, SkiStation
 from .snow_depth import station_snow_depths
@@ -42,6 +45,7 @@ def suggestions():
         _("Comment aller aux 7 Laux et acheter un forfait ?"),
         _("Comment publier du matériel sur le Marketplace ?"),
         _("Comment utiliser l’application ?"),
+        _("Comment partager un trajet ou publier une story ?"),
     ]
 
 
@@ -161,7 +165,8 @@ def generate_answer(question, history, sources, language):
         if not part.get('thought')
     ).strip()
     known = {source['id'] for source in sources}
-    references = set(re.findall(r'\[(S[0-9]+)\]', answer))
+    references = {reference for group in re.findall(r'\[(S[0-9]+(?:\s*[,;]\s*S[0-9]+)*)\]', answer)
+                  for reference in re.findall(r'S[0-9]+', group)}
     if not answer or not references or not references.issubset(known):
         raise ValueError('Empty answer')
     return answer[:12000]
@@ -194,13 +199,20 @@ def assistant_chat(request):
     help_response = application_help(question, history, getattr(request, 'LANGUAGE_CODE', 'fr'))
     if help_response:
         return Response({**help_response, 'updated_at': timezone.now()})
+    language = response_language(question, getattr(request, 'LANGUAGE_CODE', 'fr'))
+    cache_key = 'assistant:answer:v2:' + hashlib.sha256(json.dumps(
+        [question.strip().casefold(), history, language], ensure_ascii=False, sort_keys=True,
+    ).encode()).hexdigest()
+    cached = cache.get(cache_key)
+    if cached:
+        return Response(cached)
     sources = retrieve_sources(question.strip(), history)
     mode = 'sources'
     error_code = 'not_configured'
-    answer = _('Voici les sources disponibles pour votre question. La synthèse IA est momentanément indisponible.')
+    answer = ''
     if settings.GEMINI_API_KEY:
         try:
-            answer = generate_answer(question.strip(), history, sources, getattr(request, 'LANGUAGE_CODE', 'fr'))
+            answer = generate_answer(question.strip(), history, sources, language)
             mode = 'ai'
             error_code = ''
         except HTTPError as error:
@@ -227,10 +239,8 @@ def assistant_chat(request):
         except (OSError, ValueError, KeyError, TypeError) as error:
             error_code = 'provider_timeout' if isinstance(error, TimeoutError) else 'invalid_response'
             logger.warning('Assistant provider unavailable: %s', error_code)
-    if error_code == 'quota_exceeded':
-        answer = _('La limite de requêtes Gemini est atteinte. Vous pouvez consulter les sources ci-dessous et réessayer plus tard.')
-    elif error_code in ('provider_http_500', 'provider_http_502', 'provider_http_503', 'provider_http_504', 'provider_timeout'):
-        answer = _('Le service IA est temporairement occupé. Réessayez dans quelques instants ; les sources restent disponibles ci-dessous.')
+    if mode == 'sources':
+        answer = source_summary(question, sources, language)
     cards = []
     for source in sources:
         data = source['data']
@@ -251,4 +261,7 @@ def assistant_chat(request):
         else:
             detail = f"{data.get('publisher', '')} · {data['published_at'].isoformat()}\n{data['summary']}"
         cards.append({'id': source['id'], 'title': source['title'], 'url': source['url'], 'detail': detail})
-    return Response({'answer': answer, 'mode': mode, 'error_code': error_code, 'sources': cards, 'updated_at': timezone.now()})
+    result = {'answer': answer, 'mode': mode, 'error_code': error_code, 'sources': cards, 'updated_at': timezone.now()}
+    if mode == 'ai':
+        cache.set(cache_key, result, 180)
+    return Response(result)

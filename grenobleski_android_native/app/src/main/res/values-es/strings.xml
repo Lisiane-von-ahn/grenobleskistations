@@ -44,4 +44,9 @@
     <string name="planning_read">Marcar como leído</string>
     <string name="assistant_title">Asistente IA</string>
     <string name="assistant_error">No se pudo cargar el asistente. Revisa la conexión e inténtalo de nuevo.</string>
+    <string name="home_social_title">La montaña se comparte</string>
+    <string name="home_social_subtitle">Un viaje, un encuentro, un momento para compartir.</string>
+    <string name="home_social_rides">Viajes compartidos y salidas</string>
+    <string name="home_social_rides_detail">Ofrece un viaje o participa en una salida.</string>
+    <string name="home_social_stories_detail">Tus momentos en la montaña, durante 24 horas.</string>
 </resources>

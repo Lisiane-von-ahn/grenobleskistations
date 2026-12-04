@@ -210,3 +210,30 @@ msgstr "messaggi non letti"
 
 msgid "non lus"
 msgstr "non letti"
+
+msgid "La montagne se partage"
+msgstr "La montagna si condivide"
+
+msgid "Un trajet, une rencontre, un moment à partager."
+msgstr "Un viaggio, un incontro, un momento da condividere."
+
+msgid "Covoiturage et sorties"
+msgstr "Passaggi e uscite"
+
+msgid "Proposez un trajet ou rejoignez une sortie."
+msgstr "Offri un passaggio o partecipa a una gita."
+
+msgid "Vos moments en montagne, pendant 24 h."
+msgstr "I tuoi momenti in montagna, per 24 ore."
+
+msgid "Communauté"
+msgstr "Community"
+
+msgid "Stations, neige, covoiturage, stories : posez vos questions et découvrez comment utiliser GrenobleSki."
+msgstr "Stazioni, neve, passaggi e stories. Fai una domanda e scopri come usare GrenobleSki."
+
+msgid "Comment partager un trajet ou publier une story ?"
+msgstr "Come condividere un passaggio o pubblicare una story?"
+
+msgid "Stories"
+msgstr "Stories"

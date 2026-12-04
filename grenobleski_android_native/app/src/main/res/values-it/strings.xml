@@ -44,4 +44,9 @@
     <string name="planning_read">Segna come letto</string>
     <string name="assistant_title">Assistente IA</string>
     <string name="assistant_error">Impossibile caricare l’assistente. Controlla la connessione e riprova.</string>
+    <string name="home_social_title">La montagna si condivide</string>
+    <string name="home_social_subtitle">Un viaggio, un incontro, un momento da condividere.</string>
+    <string name="home_social_rides">Passaggi e uscite</string>
+    <string name="home_social_rides_detail">Offri un passaggio o partecipa a una gita.</string>
+    <string name="home_social_stories_detail">I tuoi momenti in montagna, per 24 ore.</string>
 </resources>

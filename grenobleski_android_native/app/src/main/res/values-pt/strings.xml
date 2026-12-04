@@ -44,4 +44,9 @@
     <string name="planning_read">Marcar como lido</string>
     <string name="assistant_title">Assistente IA</string>
     <string name="assistant_error">Não foi possível carregar o assistente. Verifique a conexão e tente novamente.</string>
+    <string name="home_social_title">A montanha é melhor em companhia</string>
+    <string name="home_social_subtitle">Compartilhe uma carona, uma saída, um momento.</string>
+    <string name="home_social_rides">Caronas e saídas</string>
+    <string name="home_social_rides_detail">Ofereça uma carona ou participe de uma saída.</string>
+    <string name="home_social_stories_detail">Seus momentos na montanha, por 24 horas.</string>
 </resources>

@@ -277,10 +277,17 @@
     </div>
   </section>
 
+  <section class="container home-community" aria-labelledby="community-heading">
+    <div class="home-community-heading"><h2 id="community-heading">{% trans "La montagne se partage" %}</h2><p>{% trans "Un trajet, une rencontre, un moment à partager." %}</p></div>
+    <div class="home-community-actions">
+      <a href="{% url 'covoiturage' %}"><span class="community-icon"><i class="fas fa-car" aria-hidden="true"></i></span><span><strong>{% trans "Covoiturage et sorties" %}</strong><small>{% trans "Proposez un trajet ou rejoignez une sortie." %}</small></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      <a href="{% url 'ski_stories' %}"><span class="community-icon"><i class="fas fa-camera" aria-hidden="true"></i></span><span><strong>{% trans "Stories" %}</strong><small>{% trans "Vos moments en montagne, pendant 24 h." %}</small></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </section>
+
   <nav class="container home-shortcuts" aria-label="{% trans 'Préparer votre sortie' %}">
     <a href="{% url 'bus' %}"><i class="fas fa-bus" aria-hidden="true"></i> {% trans "Bus et accès" %}</a>
     <a href="{% url 'trail_maps' %}"><i class="fas fa-map" aria-hidden="true"></i> {% trans "Cartes de randonnée" %}</a>
-    <a href="{% url 'covoiturage' %}"><i class="fas fa-car" aria-hidden="true"></i> {% trans "Covoiturage" %}</a>
     <a href="{% url 'accommodations' %}"><i class="fas fa-bed" aria-hidden="true"></i> {% trans "Hébergements" %}</a>
   </nav>
 

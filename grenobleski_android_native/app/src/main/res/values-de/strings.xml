@@ -44,4 +44,9 @@
     <string name="planning_read">Als gelesen markieren</string>
     <string name="assistant_title">KI-Assistent</string>
     <string name="assistant_error">Der Assistent konnte nicht geladen werden. Verbindung prüfen und erneut versuchen.</string>
+    <string name="home_social_title">Gemeinsam in die Berge</string>
+    <string name="home_social_subtitle">Eine Fahrt, neue Kontakte, gemeinsame Erlebnisse.</string>
+    <string name="home_social_rides">Fahrgemeinschaften und Ausflüge</string>
+    <string name="home_social_rides_detail">Biete eine Mitfahrt an oder schließe dich einem Ausflug an.</string>
+    <string name="home_social_stories_detail">Deine Bergmomente, für 24 Stunden sichtbar.</string>
 </resources>

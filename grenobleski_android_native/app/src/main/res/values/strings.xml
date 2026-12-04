@@ -420,4 +420,9 @@
     <string name="planning_read">Mark as read</string>
     <string name="assistant_title">AI assistant</string>
     <string name="assistant_error">The assistant could not load. Check your connection and try again.</string>
+    <string name="home_social_title">Better together in the mountains</string>
+    <string name="home_social_subtitle">Share a ride, meet people, share a moment.</string>
+    <string name="home_social_rides">Carpooling and outings</string>
+    <string name="home_social_rides_detail">Offer a ride or join a ski outing.</string>
+    <string name="home_social_stories_detail">Your mountain moments, shared for 24 hours.</string>
 </resources>

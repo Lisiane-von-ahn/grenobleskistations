@@ -3068,3 +3068,27 @@ msgstr "unread messages"
 
 msgid "non lus"
 msgstr "unread"
+
+msgid "La montagne se partage"
+msgstr "Better together in the mountains"
+
+msgid "Un trajet, une rencontre, un moment à partager."
+msgstr "Share a ride, meet people, share a moment."
+
+msgid "Covoiturage et sorties"
+msgstr "Carpooling and outings"
+
+msgid "Proposez un trajet ou rejoignez une sortie."
+msgstr "Offer a ride or join a ski outing."
+
+msgid "Vos moments en montagne, pendant 24 h."
+msgstr "Your mountain moments, shared for 24 hours."
+
+msgid "Communauté"
+msgstr "Community"
+
+msgid "Stations, neige, covoiturage, stories : posez vos questions et découvrez comment utiliser GrenobleSki."
+msgstr "Resorts, snow, carpooling, stories. Ask a question and learn how to use GrenobleSki."
+
+msgid "Comment partager un trajet ou publier une story ?"
+msgstr "How do I share a ride or publish a story?"

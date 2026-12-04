@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.LocationOn
@@ -66,6 +67,8 @@ internal fun DiscoveryHome(
     onOpenStations: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenBusLines: () -> Unit,
+    onOpenPartners: () -> Unit,
+    onOpenStories: () -> Unit,
     onOpenUrl: (String) -> Unit,
 ) {
     val french = LocalConfiguration.current.locales[0].language == "fr"
@@ -152,6 +155,14 @@ internal fun DiscoveryHome(
                         }
                     }
                 }
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.home_social_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.home_social_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SocialHomeLink(Icons.Filled.DirectionsCar, stringResource(R.string.home_social_rides), stringResource(R.string.home_social_rides_detail), onOpenPartners)
+                SocialHomeLink(Icons.Filled.CameraAlt, stringResource(R.string.stories), stringResource(R.string.home_social_stories_detail), onOpenStories)
             }
         }
         item {
@@ -773,6 +784,22 @@ internal fun CameraFrame(
                 },
                 onRelease = { it.destroy() },
             )
+        }
+    }
+}
+
+@Composable
+private fun SocialHomeLink(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                Icon(icon, contentDescription = null, modifier = Modifier.padding(12.dp).size(22.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
         }
     }
 }

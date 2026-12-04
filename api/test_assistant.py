@@ -30,7 +30,7 @@ class AssistantTests(TestCase):
             return self.client.post('/api/assistant/chat/', data, format='json')
 
     def test_suggestions_and_embedded_ui_are_available_to_guests(self):
-        self.assertEqual(len(self.client.get('/api/assistant/chat/').data['suggestions']), 7)
+        self.assertEqual(len(self.client.get('/api/assistant/chat/').data['suggestions']), 8)
         page = self.client.get('/assistant/?embedded=1')
         self.assertEqual(page['X-Frame-Options'], 'SAMEORIGIN')
         self.assertContains(page, 'data-question-form')
@@ -121,3 +121,47 @@ class AssistantTests(TestCase):
         self.assertIn('Perfil', self.ask(question='Como usar minha conta?').data['answer'])
         self.assertIn('webcams', self.ask(question='Comment utiliser l’application ?').data['answer'])
         self.assertEqual(self.ask(question='Qual o preço de aluguel de material?').data['mode'], 'sources')
+
+    def test_outage_returns_attributed_summary_in_question_language(self):
+        response = self.ask(question='Qual a neve nos 7 Laux?')
+        self.assertIn('Resumo dos dados disponíveis', response.data['answer'])
+        self.assertIn('0 cm', response.data['answer'])
+        self.assertIn('[S1]', response.data['answer'])
+        self.assertNotIn('indisponible', response.data['answer'])
+        self.assertEqual(response.data['error_code'], 'not_configured')
+
+    def test_news_summary_includes_news_without_claiming_an_opening(self):
+        response = self.ask(question='Quelles actualités ?')
+        self.assertIn('Bulletin officiel', response.data['answer'])
+        self.assertNotIn('<script>', response.data['answer'])
+        self.assertIn('[S', response.data['answer'])
+
+    def test_social_help_and_compact_home_links(self):
+        for question, url in [('Como oferecer carona?', '/covoiturage/'), ('Comment publier une story ?', '/ski-stories/')]:
+            response = self.ask(question=question)
+            self.assertEqual(response.data['mode'], 'local')
+            self.assertEqual(response.data['sources'][0]['url'], url)
+        page = self.client.get('/')
+        self.assertContains(page, 'home-community-actions')
+        self.assertContains(page, '/covoiturage/')
+        self.assertContains(page, '/ski-stories/')
+
+    @override_settings(GEMINI_API_KEY='test-secret')
+    def test_successful_answer_is_cached_briefly_but_failure_is_not(self):
+        payload = {'candidates': [{'finishReason': 'STOP', 'content': {'parts': [{'text': 'Bulletin [S1].'}]}}]}
+        with patch('api.assistant.urlopen', return_value=BytesIO(json.dumps(payload).encode())) as provider:
+            self.assertEqual(self.ask(question='Neige aux 7 Laux ?').data['mode'], 'ai')
+            self.assertEqual(self.ask(question='Neige aux 7 Laux ?').data['mode'], 'ai')
+            self.assertEqual(provider.call_count, 1)
+
+    @override_settings(GEMINI_API_KEY='test-secret')
+    def test_grouped_valid_citations_are_accepted(self):
+        payload = {'candidates': [{'finishReason': 'STOP', 'content': {'parts': [{'text': 'Bulletins [S1, S2].'}]}}]}
+        with patch('api.assistant.urlopen', return_value=BytesIO(json.dumps(payload).encode())):
+            self.assertEqual(self.ask(question='Neige ?').data['mode'], 'ai')
+
+    def test_social_combined_help_covers_both_actions(self):
+        response = self.ask(question='Comment partager un trajet ou publier une story ?')
+        self.assertEqual(len(response.data['sources']), 2)
+        self.assertIn('24 heures', response.data['answer'])
+        self.assertIn('conducteur', response.data['answer'])

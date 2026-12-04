@@ -31,6 +31,7 @@
         question.disabled = true;
         status.textContent = root.dataset.wait;
         root.querySelectorAll('button').forEach(button => button.disabled = true);
+        let failure = root.dataset.error;
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 35000);
         try {
@@ -39,7 +40,13 @@
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({question: text, history: previous}),
             });
-            if (!response.ok) throw new Error();
+            if (!response.ok) {
+                if (response.status === 429) {
+                    const error = await response.json();
+                    failure = error.detail || failure;
+                }
+                throw new Error();
+            }
             const data = await response.json();
             const article = message(data.answer, 'assistant');
             const sources = document.createElement('details');
@@ -66,7 +73,7 @@
             history.splice(0, Math.max(0, history.length - 6));
             status.textContent = '';
         } catch (_) {
-            status.textContent = root.dataset.error;
+            status.textContent = failure;
             question.value = text;
         } finally {
             clearTimeout(timer);

@@ -982,6 +982,8 @@ private fun NativeShell(
                     onOpenStations = { onSelectTab(NativeTab.STATIONS) },
                     onOpenProfile = { if (isGuest) onRequestLogin() else onSelectTab(NativeTab.PROFILE) },
                     onOpenBusLines = { onSelectTab(NativeTab.BUS_LINES) },
+                    onOpenPartners = { onSelectTab(NativeTab.PARTNERS) },
+                    onOpenStories = { onSelectTab(NativeTab.STORIES) },
                     onOpenUrl = { url -> openExternalUrl(localContext, url) },
                 )
                 NativeTab.NEWS -> SkiNewsTab(
@@ -1023,7 +1025,7 @@ private fun NativeShell(
                     state = state,
                     currentUserId = currentUserId,
                     onPrepareMessageToPartner = onPrepareMessageToSeller,
-                    onOpenPublishPartner = { publishPartnerDialogOpen = true },
+                    onOpenPublishPartner = { if (isGuest) onRequestLogin() else publishPartnerDialogOpen = true },
                     onRequestCarpoolReservation = onRequestCarpoolReservation,
                     onCancelCarpoolReservation = onCancelCarpoolReservation,
                     onApproveCarpoolReservation = onApproveCarpoolReservation,
@@ -5478,11 +5480,6 @@ private fun PartnersTab(
     onApproveCarpoolReservation: (Int, Int) -> Unit,
     onRejectCarpoolReservation: (Int, Int) -> Unit,
 ) {
-    if (state.partnerItems.isEmpty()) {
-        EmptyTabMessage(text = stringResource(id = R.string.empty_partners))
-        return
-    }
-
     var searchQuery by remember { mutableStateOf("") }
     var seatsByPost by remember { mutableStateOf(mapOf<Int, String>()) }
     val filteredItems = remember(state.partnerItems, searchQuery) {
@@ -5536,6 +5533,9 @@ private fun PartnersTab(
             }
         }
 
+        if (filteredItems.isEmpty()) {
+            item { Text(stringResource(id = R.string.empty_partners), style = MaterialTheme.typography.bodyMedium) }
+        }
         item {
             OutlinedTextField(
                 value = searchQuery,

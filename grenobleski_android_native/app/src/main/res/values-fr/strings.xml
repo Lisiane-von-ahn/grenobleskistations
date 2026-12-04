@@ -393,4 +393,9 @@
     <string name="planning_read">Marquer comme lu</string>
     <string name="assistant_title">Assistant IA</string>
     <string name="assistant_error">Impossible de charger l’assistant. Vérifiez votre connexion et réessayez.</string>
+    <string name="home_social_title">La montagne se partage</string>
+    <string name="home_social_subtitle">Un trajet, une rencontre, un moment à partager.</string>
+    <string name="home_social_rides">Covoiturage et sorties</string>
+    <string name="home_social_rides_detail">Proposez un trajet ou rejoignez une sortie.</string>
+    <string name="home_social_stories_detail">Vos moments en montagne, pendant 24 h.</string>
 </resources>

@@ -821,3 +821,19 @@ body.theme-dark .route-attribution { color: #fff; }
 .webcam-player:fullscreen { width: 100%; height: 100%; background: #0e2b3d; display: flex; flex-direction: column; }
 .webcam-player:fullscreen .webcam-screen { flex: 1; min-height: 0; aspect-ratio: auto; width: 100%; }
 .webcam-player:fullscreen .webcam-controls { flex: none; }
+
+/* One quiet social entry point, with full-size touch targets. */
+.home-community { margin-block: 1.5rem; }
+.home-community-heading { margin-bottom: .8rem; }
+.home-community-heading h2 { font-size: clamp(1.25rem, 3vw, 1.65rem); margin: 0 0 .25rem; }
+.home-community-heading p { margin: 0; color: var(--mountain-muted, #526878); }
+.home-community-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.home-community-actions > a { display: flex; align-items: center; gap: .85rem; padding: 1rem; border: 1px solid var(--mountain-border, #d6e5ec); border-radius: 18px; background: var(--mountain-card, #fff); color: var(--mountain-ink); min-width: 0; }
+.home-community-actions > a:hover { border-color: #14877d; box-shadow: 0 4px 16px rgb(9 37 53 / 8%); }
+.home-community-actions strong, .home-community-actions small { display: block; overflow-wrap: anywhere; }
+.home-community-actions small { color: var(--mountain-muted, #526878); margin-top: .2rem; }
+.home-community-actions > a > i { margin-left: auto; flex: none; }
+.community-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; background: #e4f4f1; color: #096f67; }
+body.theme-dark .home-community-actions > a { background: #153544; color: #edf6fa; border-color: #385565; }
+body.theme-dark .home-community p, body.theme-dark .home-community-actions small { color: #bfd2dc; }
+@media (max-width: 575.98px) { .home-community-actions { grid-template-columns: 1fr; } }

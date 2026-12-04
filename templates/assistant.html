@@ -4,7 +4,7 @@
 {% block content %}
 <section class="ski-assistant" data-assistant data-sources="{% trans 'Sources consultées' %}" data-app="{{ assistant_app|yesno:'1,0' }}" data-endpoint="{% url 'assistant-chat' %}" data-error="{% trans 'La réponse est indisponible. Réessayez dans quelques instants.' %}" data-wait="{% trans 'Recherche dans les sources…' %}">
     <header><h1>{% trans "Assistant GrenobleSki" %}</h1>
-    <p>{% trans "Posez vos questions sur les stations, la météo, la neige et les actualités." %}</p>
+    <p>{% trans "Stations, neige, covoiturage, stories : posez vos questions et découvrez comment utiliser GrenobleSki." %}</p>
     <small>{% trans "Votre question et les sources utiles sont envoyées à Google Gemini lorsqu’il est activé. Évitez les informations personnelles." %}</small></header>
     <div class="assistant-suggestions" data-suggestions aria-label="{% trans 'Questions suggérées' %}"></div>
     <div class="assistant-messages" data-messages aria-live="polite" aria-relevant="additions"></div>
