@@ -28,7 +28,7 @@ def observed_snow_depth(station, now):
     bulletin = current_bulletin(station.name, now)
     if 'snow_cm' in bulletin:
         return {'cm': bulletin['snow_cm'], 'source': 'operator',
-                'source_url': bulletin['source_url']}
+                'source_url': bulletin.get('snow_cm_source_url') or bulletin['source_url'], 'bulletin_date': bulletin.get('bulletin_date')}
     reported = getattr(station, 'recent_snow_depth', None)
     if reported is not None:
         return {'cm': reported, 'source': 'community'}

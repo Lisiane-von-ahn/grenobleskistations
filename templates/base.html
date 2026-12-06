@@ -1098,25 +1098,8 @@
             <p class="ad-slot-label">{% trans "Publicite" %}</p>
             <div id="{{ PROPELLERADS_CONTAINER_ID }}"></div>
         </div>
-        {% elif ENABLE_WEB_ADS and WEB_ADS_PROVIDER == 'adsense' and ADSENSE_CLIENT_ID and ADSENSE_SLOT_FOOTER %}
-        <div
-            id="web-ad-slot"
-            class="ad-slot-shell container"
-            data-ad-provider="adsense"
-            data-ad-client="{{ ADSENSE_CLIENT_ID }}"
-            data-ad-slot="{{ ADSENSE_SLOT_FOOTER }}"
-            hidden
-        >
-            <p class="ad-slot-label">{% trans "Publicite" %}</p>
-            <ins
-                class="adsbygoogle"
-                style="display:block"
-                data-ad-client="{{ ADSENSE_CLIENT_ID }}"
-                data-ad-slot="{{ ADSENSE_SLOT_FOOTER }}"
-                data-ad-format="auto"
-                data-full-width-responsive="true"
-            ></ins>
-        </div>
+        {% elif WEB_ADS_PROVIDER == 'adsense' and request.resolver_match.url_name != 'my_template_view' %}
+            {% include 'partials/adsense_unit.html' %}
         {% endif %}
     
         <footer class="site-footer">

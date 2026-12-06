@@ -252,7 +252,7 @@ class SkiStationViewSet(viewsets.ModelViewSet):
         from .discovery import station_weather_reading
         from .snow_depth import station_snow_depths
 
-        stations = list(self.get_queryset().order_by("distanceFromGrenoble", "name")[:18])
+        stations = list(self.get_queryset().order_by("distanceFromGrenoble", "name"))
         with ThreadPoolExecutor(max_workers=8) as pool:
             readings = list(pool.map(lambda station: station_weather_reading(station.latitude, station.longitude), stations))
 

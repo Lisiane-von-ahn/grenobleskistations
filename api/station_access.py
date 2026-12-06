@@ -88,6 +88,7 @@ STATION_ACCESS = {
         'prices_url': 'https://www.chartreuse-tourisme.com/preparer-son-sejour/sejours/idees-sejours/st-pierre-chartreuse-ski-famille/',
     },
     'Lans-en-Vercors': {
+        'opening_url': 'https://skipass.lansenvercors.com/fr/infos-pistes',
         'prices_url': 'https://skipass.lansenvercors.com/fr/FAQ',
         'purchase_url': 'https://skipass.lansenvercors.com/',
     },
@@ -112,6 +113,7 @@ def station_access(station, *, now=None):
     elif live and assessment != 'stale' and (live.pistes_open or 0) > 0 and (live.lifts_open or 0) > 0:
         status = 'open'
 
+    access['status_source'] = 'operator' if status != 'unknown' else 'unavailable'
     access['status'] = status
     if status != 'unknown':
         access['observed_at'] = live.observed_at
@@ -122,7 +124,8 @@ def station_access(station, *, now=None):
         bulletin = current_bulletin(station.name, now)
         if bulletin.get('status'):
             status = access['status'] = bulletin['status']
-            access['opening_url'] = bulletin['source_url']
+            access['status_source'] = 'operator_bulletin'
+            access['opening_url'] = bulletin.get('status_source_url') or bulletin['source_url']
             access['bulletin_date'] = today
 
     opening = access.get('next_opening')

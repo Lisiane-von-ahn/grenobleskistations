@@ -1,0 +1,11 @@
+{% load i18n %}
+{% if ENABLE_WEB_ADS and WEB_ADS_PROVIDER == 'adsense' and ADSENSE_CLIENT_ID and ADSENSE_SLOT_FOOTER %}
+<aside id="web-ad-slot" class="ad-slot-shell container"
+       aria-label="{% trans 'Publicité' %}" data-ad-provider="adsense"
+       data-ad-client="{{ ADSENSE_CLIENT_ID }}" hidden>
+    <p class="ad-slot-label">{% trans "Publicité" %}</p>
+    <ins class="adsbygoogle" style="display:block"
+         data-ad-client="{{ ADSENSE_CLIENT_ID }}" data-ad-slot="{{ ADSENSE_SLOT_FOOTER }}"
+         data-ad-format="auto" data-full-width-responsive="true"></ins>
+</aside>
+{% endif %}

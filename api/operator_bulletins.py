@@ -75,10 +75,29 @@ def validate(result, text, today):
     return verified
 
 
+def _dated_summary(text, today):
+    """Read the syndicated daily summary when its heading gives today's date."""
+    heading = re.match(r'Bulletin du (\d{1,2} [^ ]+ \d{4})\b', text, re.I)
+    if not heading or not _has_date(heading[1], today):
+        return {}
+    summary = re.split(r'Dernière mise à jour|Enneigement du', text[:1200], maxsplit=1, flags=re.I)[0]
+    result = {}
+    percentage = re.search(r'\b([1-9]\d?|100)\s*%\s*(?:à\s*\d{1,3}\s*%\s*)?du domaine skiable est ouvert\b', summary, re.I)
+    if percentage:
+        result['status'] = 'open'
+    elif re.search(r'\ble domaine skiable est (?:entièrement )?fermé\b', summary, re.I):
+        result['status'] = 'closed'
+    depth = re.search(r'\bon mesure (\d{1,3}) cm en bas des pistes\b', summary, re.I)
+    if depth:
+        result['snow_cm'] = int(depth[1])
+    return result
+
+
 def refresh_bulletin(name, url, now):
     today = now.astimezone(ZoneInfo('Europe/Paris')).date()
     cache = _cache()
-    lock = f'operator-poll:{hashlib.sha256(name.encode()).hexdigest()}'
+    identity = f'{name}:{url}'.encode()
+    lock = f'operator-poll:{hashlib.sha256(identity).hexdigest()}'
     if not cache.add(lock, True, 1800):
         return
     with urlopen(Request(url, headers={'User-Agent': 'GrenobleSki bulletin reader'}), timeout=8) as response:
@@ -87,15 +106,29 @@ def refresh_bulletin(name, url, now):
     text = ' '.join(unescape(strip_tags(html.replace('><', '> <'))).split())
     start = re.search(r'Bulletin du \d+ ', text, re.I)
     text = text[start.start():start.start() + 5500] if start else text[:12000]
-    if not _has_date(text, today):
+    if not text:
         return
-    digest = hashlib.sha256(f'{name}:{today}:{settings.GEMINI_MODEL}:{text}'.encode()).hexdigest()
-    key = f'operator-extract:v1:{digest}'
+    digest = hashlib.sha256(f'{name}:{today}:{bool(settings.GEMINI_API_KEY)}:{settings.GEMINI_MODEL}:{text}'.encode()).hexdigest()
+    key = f'operator-extract:v3:{digest}'
     result = cache.get(key)
     if result is None:
-        result = validate(_extract(name, today, text), text, today)
-        cache.set(key, result, 86400)
+        result = _dated_summary(text, today)
+        ttl = 86400
+        if settings.GEMINI_API_KEY and len(result) < 2:
+            try:
+                extracted = validate(_extract(name, today, text), text, today)
+            except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError):
+                if not result:
+                    raise
+                ttl = 1800
+            else:
+                result = {**extracted, **result}
+        cache.set(key, result, ttl)
     if result:
-        cache.set(_key(name, today), {
-            **result, 'source_url': url,
-        }, 21600)
+        combined = current_bulletin(name, now)
+        for field in ('status', 'snow_cm'):
+            if field in result:
+                combined[field] = result[field]
+                combined[f'{field}_source_url'] = url
+        combined['bulletin_date'] = today
+        cache.set(_key(name, today), combined, 21600)

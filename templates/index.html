@@ -291,6 +291,8 @@
     <a href="{% url 'accommodations' %}"><i class="fas fa-bed" aria-hidden="true"></i> {% trans "Hébergements" %}</a>
   </nav>
 
+  {% include 'partials/adsense_unit.html' %}
+
   <section class="container conditions-section" aria-labelledby="conditions-heading">
     <div class="section-heading mb-3 d-flex justify-content-between align-items-end">
       <div><h2 id="conditions-heading">{% trans "Les conditions du jour" %}</h2><p>{% trans "Neige, météo et domaine skiable pour choisir votre prochaine sortie." %}</p></div>
