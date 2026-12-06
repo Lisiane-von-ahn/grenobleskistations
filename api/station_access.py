@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 from django.utils import timezone
 
 from .discovery import ski_assessment
+from .operator_bulletins import current_bulletin
 
 
 OZ_VAUJANY_PASS = 'https://www.oz-vaujany.com/hiver/forfait-sejour-oz-vaujany/'
@@ -116,6 +117,13 @@ def station_access(station, *, now=None):
         access['observed_at'] = live.observed_at
         if live.source_url:
             access['opening_url'] = live.source_url
+
+    if status == 'unknown':
+        bulletin = current_bulletin(station.name, now)
+        if bulletin.get('status'):
+            status = access['status'] = bulletin['status']
+            access['opening_url'] = bulletin['source_url']
+            access['bulletin_date'] = today
 
     opening = access.get('next_opening')
     if status == 'open' or not opening or opening < today:

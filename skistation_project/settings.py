@@ -372,3 +372,12 @@ logging.captureWarnings(True)
 
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '').strip()
 GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-3.1-flash-lite').strip()
+
+# Shared by the background bulletin worker and the web/API processes.
+CACHES = {
+    'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'},
+    'operator_bulletins': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': os.getenv('OPERATOR_BULLETIN_CACHE_DIR', '/tmp/grenobleski-operator-bulletins'),
+    },
+}

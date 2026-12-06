@@ -11,6 +11,8 @@
             </strong>
             {% if access.observed_at %}
                 <small>{% trans "Bulletin du" %} {{ access.observed_at|timezone:"Europe/Paris"|date:"d/m H:i" }}</small>
+            {% elif access.bulletin_date %}
+                <small>{% trans "Bulletin du" %} {{ access.bulletin_date|date:"d/m/Y" }}</small>
             {% endif %}
             {% if access.next_opening %}
                 <small>{% trans "Ouverture prévue le" %} {{ access.next_opening|date:"j F Y" }}</small>

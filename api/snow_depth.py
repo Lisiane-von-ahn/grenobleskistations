@@ -11,6 +11,8 @@ from django.core.cache import cache
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
+from .operator_bulletins import current_bulletin
+
 
 def observed_snow_depth(station, now):
     live = getattr(station, 'live_status', None)
@@ -23,6 +25,10 @@ def observed_snow_depth(station, now):
             'source': 'operator', 'observed_at': live.observed_at, 'source_url': live.source_url,
             'elevation_m': live.base_altitude_m if live.snow_depth_cm is None else None,
         }
+    bulletin = current_bulletin(station.name, now)
+    if 'snow_cm' in bulletin:
+        return {'cm': bulletin['snow_cm'], 'source': 'operator',
+                'source_url': bulletin['source_url']}
     reported = getattr(station, 'recent_snow_depth', None)
     if reported is not None:
         return {'cm': reported, 'source': 'community'}

@@ -158,6 +158,29 @@ internal fun DiscoveryHome(
             }
         }
         item {
+            HomeSectionHeader(Icons.Filled.CameraAlt, stringResource(R.string.home_webcams_title), onOpenStations)
+        }
+        (cameras.firstOrNull { (_, camera) ->
+            camera.cameraType in setOf("embedded", "hls_stream", "snapshot")
+        } ?: cameras.firstOrNull())?.let { (station, camera) ->
+            item(key = "home-camera-player") {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("${station.name} · ${camera.name}", style = MaterialTheme.typography.titleSmall)
+                    CameraFrame(camera)
+                }
+            }
+        }
+        item {
+            if (cameras.isEmpty()) Text(stringResource(R.string.no_live_cameras))
+            else LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(cameras.take(8), key = { it.second.id }) { (station, camera) ->
+                    HomeCameraCard(station, camera) {
+                        selectedCameraId = camera.id
+                    }
+                }
+            }
+        }
+        item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.home_social_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.home_social_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -181,19 +204,6 @@ internal fun DiscoveryHome(
                             StationWeatherMetrics(station.temperature, station.snowDepth, station.snowDepthEstimated)
                             StationCrowdSummary(station.crowd)
                         }
-                    }
-                }
-            }
-        }
-        item {
-            HomeSectionHeader(Icons.Filled.CameraAlt, stringResource(R.string.home_webcams_title), onOpenStations)
-        }
-        item {
-            if (cameras.isEmpty()) Text(stringResource(R.string.no_live_cameras))
-            else LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(cameras.take(8), key = { it.second.id }) { (station, camera) ->
-                    HomeCameraCard(station, camera) {
-                        selectedCameraId = camera.id
                     }
                 }
             }
@@ -345,7 +355,6 @@ private fun HomeCameraCard(
                 )
             }
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD9001428)))))
-            Text("● LIVE", modifier = Modifier.align(Alignment.TopStart).padding(10.dp).background(Color(0xFFFF4D55), RoundedCornerShape(9.dp)).padding(horizontal = 9.dp, vertical = 5.dp), color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
             Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
                 Text(station.name, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(camera.name, color = Color.White.copy(alpha = .9f), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -385,14 +394,6 @@ private fun CameraBrowserDialog(
     var currentCameraId by remember(initialCameraId, cameras) { mutableIntStateOf(initialCameraId) }
     val currentIndex = cameras.indexOfFirst { it.second.id == currentCameraId }.takeIf { it >= 0 } ?: 0
     val (station, camera) = cameras[currentIndex]
-    var viewerPreviewUrl by remember(camera.id, camera.cameraUrl, camera.thumbnailUrl) {
-        mutableStateOf(camera.thumbnailUrl.takeIf { it.isNotBlank() })
-    }
-    LaunchedEffect(camera.id, camera.cameraUrl, camera.thumbnailUrl) {
-        viewerPreviewUrl = camera.thumbnailUrl.takeIf { it.isNotBlank() }
-            ?: resolveCameraPreviewUrl(camera.cameraUrl)
-    }
-
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true),
@@ -419,27 +420,7 @@ private fun CameraBrowserDialog(
                 }
 
                 Box(modifier = Modifier.fillMaxWidth().weight(1f).background(Color(0xFF071B2D))) {
-                    viewerPreviewUrl?.let { previewUrl ->
-                        AsyncImage(
-                            model = previewUrl,
-                            contentDescription = camera.name,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Fit,
-                        )
-                    } ?: run {
-                        StationCardImage(station, Modifier.fillMaxSize())
-                        CircularProgressIndicator(
-                            modifier = Modifier.align(Alignment.Center),
-                            color = Color.White,
-                        )
-                    }
-                    Text(
-                        text = "● LIVE",
-                        modifier = Modifier.align(Alignment.TopStart).padding(14.dp).background(Color(0xFFFF4D55), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
-                        color = Color.White,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    CameraFrame(camera, Modifier.fillMaxSize())
                 }
 
                 Column(
@@ -474,7 +455,10 @@ private fun CameraBrowserDialog(
                             )
                         }
                     }
-                    Text(stringResource(R.string.camera_provider_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                    TextButton(onClick = { runCatching { uriHandler.openUri(camera.cameraUrl) } }) {
+                        Text(stringResource(R.string.open_camera))
+                    }
                 }
             }
         }
@@ -746,7 +730,7 @@ internal fun CameraFrame(
                         settings.domStorageEnabled = true
                         settings.allowFileAccess = false
                         settings.allowContentAccess = false
-                        settings.mediaPlaybackRequiresUserGesture = true
+                        settings.mediaPlaybackRequiresUserGesture = false
                         webViewClient = object : WebViewClient() {
                             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = request.url.scheme != "https"
                             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: android.webkit.WebResourceResponse) {
@@ -767,13 +751,20 @@ internal fun CameraFrame(
                             path.endsWith(".png") || path.endsWith(".webp") ||
                             (uri.host == "live.neos360.com" && path.startsWith("/villard_de_lans/webcam/"))) {
                             // Snapshot timestamp belongs to the provider image, not to our refresh time.
-                            val escaped = org.json.JSONObject.quote(camera.cameraUrl)
+                            val escaped = org.json.JSONObject.quote(camera.cameraUrl).replace("<", "\\u003c")
                             loadDataWithBaseURL(camera.cameraUrl, """
                                 <html><meta name="viewport" content="width=device-width,initial-scale=1">
                                 <body style="margin:0;background:#112735"><img id="cam" alt="Webcam" style="width:100%;height:100vh;object-fit:contain">
                                 <div id="status" hidden style="position:absolute;top:8px;color:white">Webcam unavailable / indisponible</div>
                                 <script>const u=$escaped;const i=document.getElementById('cam');
-                                function refresh(){i.src=u;}
+                                function refresh(){
+                                    const next=document.createElement('img');
+                                    const url=new URL(u);
+                                    url.searchParams.set('_gs_snapshot',String(Date.now()));
+                                    next.onload=()=>{i.src=next.src;};
+                                    next.onerror=()=>{if(!i.src)i.src=u;};
+                                    next.src=url.href;
+                                }
                                 i.onerror=()=>{document.getElementById('status').hidden=false;};
                                 i.onload=()=>{document.getElementById('status').hidden=true;};
                                 refresh();setInterval(refresh,60000);</script>
