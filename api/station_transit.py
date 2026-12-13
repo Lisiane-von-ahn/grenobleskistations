@@ -31,6 +31,11 @@ GRENOBLE = (45.191, 5.714)
 BOURG_OISANS = (45.058427, 6.028627)
 ORIGINS = {("Alpe d'Huez", 'T76'): BOURG_OISANS, ('Vaujany', 'T71'): BOURG_OISANS}
 BUS_TYPES = {'3', '200', '201', '202', '700', '701', '702', '704', '705', '706', '707', '708', '709', '710', '711', '712'}
+SEASONAL_DESTINATIONS = {
+    'TA2A': 'Les 2 Alpes', 'TAAH': "Alpe d'Huez", 'TAGV': 'Gresse-en-Vercors',
+    'TAVA': 'Vaujany', 'TAME': 'Autrans-Méaudre en Vercors', 'TALA': 'Lans-en-Vercors',
+    'TACO': 'Villard-de-Lans / Corrençon', 'TAAU': 'Auris-en-Oisans', 'TAOZ': 'Oz 3300',
+}
 DAYS = 14
 MAX_ZIP = 48_000_000
 
@@ -75,7 +80,8 @@ def seconds(value):
     return hour * 3600 + minute * 60 + second
 
 
-def parse_feed(archive, stations, today, legacy):
+def parse_feed(archive, stations, today, legacy, *, seasonal=False):
+    names = {station.pk: station.name for station in stations}
     active = service_days(archive, today)
     if not any(active.values()):
         raise ValueError('No valid service in the next 14 days')
@@ -120,6 +126,8 @@ def parse_feed(archive, stations, today, legacy):
                 if station_id not in candidates or distance < candidates[station_id][0]:
                     candidates[station_id] = (distance, end)
         for station_id, (_, end) in candidates.items():
+            if seasonal and SEASONAL_DESTINATIONS.get(line) != names[station_id]:
+                continue
             origin = legacy_origins.get((station_id, line), GRENOBLE)
             for start, row in enumerate(path[:end]):
                 stop_id = row['stop_id']
@@ -200,7 +208,7 @@ def refresh_transit(stations, *, dry_run=False, report=print):
     for feed, (url, source) in FEEDS.items():
         try:
             with download(url) as archive:
-                matches = parse_feed(archive, stations, today, existing)
+                matches = parse_feed(archive, stations, today, existing, seasonal=feed == 'transaltitude')
         except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
             report(f'GTFS {feed}: unavailable ({type(exc).__name__}); existing rows retained')
             failures += 1
