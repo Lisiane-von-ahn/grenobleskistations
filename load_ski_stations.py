@@ -400,8 +400,8 @@ BUS_LINES_SEED = [
         'departure_longitude': 5.714260,
         'first_departure': '06:30',
         'last_departure': '20:00',
-        'itinerary_url': 'https://www.chamrousse.com/acces-station/',
-        'notes': 'Navette directe gratuite pour résidents station. Été: réduction accès pistes. Hiver 2025-2026.',
+        'itinerary_url': 'https://www.chamrousse.com/bus-hiver.html',
+        'notes': 'Consultez le calendrier et les horaires de l’opérateur avant le départ.',
     },
     {
         'station_name': 'Les 7 Laux',
@@ -673,12 +673,10 @@ def seed_ski_stations():
 
     for station_name, station in station_by_name.items():
         services = get_services_for_station(station_name)
-        service_names = {service['name'] for service in services}
-        ServiceStore.objects.filter(ski_station=station).exclude(name__in=service_names).delete()
         for index, service in enumerate(services):
             lat_offset = (index + 1) * 0.0025
             lng_offset = (index + 1) * 0.0025
-            ServiceStore.objects.update_or_create(
+            ServiceStore.objects.get_or_create(
                 ski_station=station,
                 name=service['name'],
                 defaults={
@@ -709,7 +707,6 @@ def seed_ski_stations():
                 }
             )
 
-    active_bus_numbers_by_station = {}
     for item in BUS_LINES_SEED:
         station = station_by_name.get(item['station_name'])
         if not station:
@@ -724,8 +721,7 @@ def seed_ski_stations():
             },
             station,
         )
-        active_bus_numbers_by_station.setdefault(station.id, set()).add(item['bus_number'])
-        BusLine.objects.update_or_create(
+        BusLine.objects.get_or_create(
             ski_station=station,
             bus_number=item['bus_number'],
             defaults={
@@ -745,10 +741,6 @@ def seed_ski_stations():
                 'notes': item.get('notes'),
             }
         )
-
-    for station in station_by_name.values():
-        active_bus_numbers = active_bus_numbers_by_station.get(station.id, set())
-        BusLine.objects.filter(ski_station=station).exclude(bus_number__in=active_bus_numbers).delete()
 
     for station_name, circuits in SKI_CIRCUITS_SEED.items():
         station = station_by_name.get(station_name)

@@ -1,0 +1,43 @@
+name: Refresh station services, buses and culture
+
+on:
+  schedule:
+    - cron: '23 5 * * 0'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check service and transport sources without changing production data
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grenobleski-deploy
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run the weekly directory seed on the deployed server
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          DIRECTORY_DRY_RUN: ${{ inputs.dry_run }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: DIRECTORY_DRY_RUN
+          command_timeout: 20m
+          script_stop: true
+          script: |
+            set -eu
+            cd /root/grenobleskistations
+            if [ "${DIRECTORY_DRY_RUN:-false}" = true ]; then
+              set -- --dry-run
+            else
+              set --
+            fi
+            docker compose -f docker-compose.yml exec -T web python manage.py refresh_station_directory "$@"

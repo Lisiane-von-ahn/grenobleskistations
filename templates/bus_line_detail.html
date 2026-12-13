@@ -98,7 +98,7 @@
         </div>
 
         {% if line.notes %}
-        <div class="alert alert-info mt-3 mb-0">{{ line.notes }}</div>
+        <div class="alert alert-info mt-3 mb-0">{{ line.notes|linebreaksbr }}</div>
         {% endif %}
     </div>
 
