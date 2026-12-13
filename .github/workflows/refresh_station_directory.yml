@@ -31,7 +31,6 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           envs: DIRECTORY_DRY_RUN
           command_timeout: 20m
-          script_stop: true
           script: |
             set -eu
             cd /root/grenobleskistations
@@ -40,4 +39,4 @@ jobs:
             else
               set --
             fi
-            docker compose -f docker-compose.yml exec -T web python manage.py refresh_station_directory "$@"
+            docker compose -f docker-compose.yml run --rm --no-deps --entrypoint "" web python manage.py refresh_station_directory "$@"
